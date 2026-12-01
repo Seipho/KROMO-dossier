@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KROMO — Dossier Interactivo TFG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #E8E8E1;
+      --bg-paper-muted: #DFDFD7;
+      --ink: #141414;
+      --ink-secondary: #484844;
+      --studio-bg: #7D8184;
+      --accent-yellow: #E5B822;
+      --accent-green: #24A148;
+      --border: 1px solid #141414;
+      --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      border-radius: 0px !important;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .mobile-only {
+      display: none;
+    }
+
+    /* Grain texture overlay (below fullscreen lightbox) */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4000;
+      opacity: 0.03;
+      background-image: radial-gradient(#141414 0.75px, transparent 0.75px);
+      background-size: 4px 4px;
+    }
+
+    /* Fixed Top Header (64px) */
+    #top-header {
+      height: 64px;
+      width: 100%;
+      border-bottom: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: var(--bg-paper);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 26px;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 9px 14px;
+      border: var(--border);
+      background: var(--bg-paper);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-paper-muted);
+    }
+
+    .nav-btn.active {
+      background: var(--ink);
+      color: var(--bg-paper);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sfx-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border: var(--border);
+      background: var(--bg-paper);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .sfx-btn:hover {
+      background: var(--bg-paper-muted);
+    }
+
+    .sfx-btn.active {
+      background: var(--ink);
+      color: var(--bg-paper);
+    }
+
+    .seal-wrapper {
+      display: flex;
+      align-items: center;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .kromo-seal-display {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .kromo-seal-rotator {
+      width: 100%;
+      height: 100%;
+      animation: spin 18s linear infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Main Content Viewport (calc(100vh - 104px)) */
+    #main-viewport {
+      height: calc(100vh - 104px);
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Fixed Bottom Footer (40px) */
+    #bottom-footer {
+      height: 40px;
+      width: 100%;
+      border-top: var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      background: var(--bg-paper);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    /* Studio Column & Strict 16:10 Framing */
+    .studio-column {
+      background-color: var(--studio-bg);
+      background-image: radial-gradient(circle at 50% 45%, #8D9194 0%, #6E7275 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 28px;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .frame-16-10-unit {
+      width: 100%;
+      max-width: calc((100vh - 220px) * 1.6);
+      display: flex;
+      flex-direction: column;
+      border: var(--border);
+      background: var(--bg-paper);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    }
+
+    .frame-top-bar {
+      height: 36px;
+      width: 100%;
+      background: var(--bg-paper);
+      border-bottom: var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .frame-media-16-10 {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #7D8184;
+    }
+
+    .frame-media-16-10.zoomable {
+      cursor: zoom-in;
+    }
+
+    .frame-media-16-10 canvas,
+    .frame-media-16-10 img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .frame-bottom-bar {
+      height: 34px;
+      width: 100%;
+      background: var(--bg-paper);
+      border-top: var(--border);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .hud-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+    }
+
+    .hud-btn {
+      background: var(--bg-paper);
+      border: var(--border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .hud-btn:hover, .hud-btn.active {
+      background: var(--ink);
+      color: var(--bg-paper);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border: var(--border);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-dot.done {
+      background: var(--accent-green);
+    }
+
+    .status-dot.pending {
+      background: var(--accent-yellow);
+    }
+
+    /* Fullscreen Lightbox (Roster & Combates VS only — clean, no grain overlay) */
+    .lightbox-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 20, 20, 0.92);
+      z-index: 5000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .lightbox-overlay.open {
+      display: flex;
+    }
+
+    .lightbox-box {
+      width: 100%;
+      max-width: min(92vw, calc((100vh - 96px) * 1.6));
+      border: 1px solid var(--bg-paper);
+      background: var(--bg-paper);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .lightbox-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #7D8184;
+      overflow: hidden;
+    }
+
+    .lightbox-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Split Layouts */
+    .split-50-50 {
+      display: grid;
+      grid-template-columns: 50% 50%;
+      width: 100%;
+      height: 100%;
+    }
+
+    .split-54-46 {
+      display: grid;
+      grid-template-columns: 54% 46%;
+      width: 100%;
+      height: 100%;
+    }
+
+    .split-42-58 {
+      display: grid;
+      grid-template-columns: 42% 58%;
+      width: 100%;
+      height: 100%;
+    }
+
+    .border-right {
+      border-right: var(--border);
+    }
+
+    /* Section 01: Proyecto */
+    .project-sheet {
+      padding: 28px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      background: var(--bg-paper);
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      padding-bottom: 10px;
+      border-bottom: var(--border);
+      margin-bottom: 14px;
+      letter-spacing: 0.02em;
+    }
+
+    .main-h1 {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: clamp(23px, 2.2vw, 33px);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .body-copy {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .spec-table {
+      border-top: var(--border);
+      margin-top: 14px;
+    }
+
+    .spec-row {
+      border-bottom: var(--border);
+      padding: 11px 0;
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 16px;
+      align-items: baseline;
+    }
+
+    .spec-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .spec-val {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .cta-bar-btn {
+      width: 100%;
+      height: 46px;
+      background: var(--ink);
+      color: var(--bg-paper);
+      border: var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .cta-bar-btn:hover {
+      background: var(--accent-yellow);
+      color: var(--ink);
+    }
+
+    /* Section 02: Roster */
+    .roster-right {
+      padding: 26px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      background: var(--bg-paper);
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .roster-card {
+      border: var(--border);
+      background: var(--bg-paper);
+      color: var(--ink);
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: background-color 0.12s ease;
+    }
+
+    .roster-card:hover {
+      background: var(--bg-paper-muted);
+    }
+
+    .roster-card.active {
+      background: var(--ink);
+      color: var(--bg-paper);
+    }
+
+    .roster-card-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .roster-card-arch {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      opacity: 0.84;
+      line-height: 1.25;
+    }
+
+    .fighter-header {
+      border-bottom: var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .fighter-title {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .fighter-subtitle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      font-weight: 700;
+    }
+
+    /* Section 03: Combates VS (Lista vertical) */
+    .vs-right {
+      padding: 26px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      background: var(--bg-paper);
+    }
+
+    .vs-selector-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .vs-match-btn {
+      width: 100%;
+      border: var(--border);
+      background: var(--bg-paper);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 11px 14px;
+      text-align: left;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .vs-match-btn:hover {
+      background: var(--bg-paper-muted);
+    }
+
+    .vs-match-btn.active {
+      background: var(--ink);
+      color: var(--bg-paper);
+    }
+
+    .vs-center-emblem {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--ink);
+      color: var(--bg-paper);
+      border: 1px solid var(--bg-paper);
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+      padding: 5px 13px;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .vs-soon-footer {
+      border-top: var(--border);
+      border-bottom: var(--border);
+      padding: 18px 0;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    /* Section 04: Referentes */
+    .ref-left {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 22px;
+      height: 100%;
+      background: var(--bg-paper);
+      overflow-y: auto;
+    }
+
+    .ref-group-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      padding-bottom: 5px;
+      border-bottom: var(--border);
+      margin-bottom: 6px;
+    }
+
+    .ref-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ref-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px;
+      border: 1px solid transparent;
+      background: var(--bg-paper);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+    }
+
+    .ref-item:hover {
+      border-color: var(--ink);
+      background: var(--bg-paper-muted);
+    }
+
+    .ref-item.active {
+      background: var(--ink);
+      color: var(--bg-paper);
+      border-color: var(--ink);
+    }
+
+    .ref-thumb-16-10 {
+      width: 56px;
+      height: 35px;
+      aspect-ratio: 16 / 10;
+      border: var(--border);
+      flex-shrink: 0;
+      background: #222;
+      display: block;
+      object-fit: cover;
+    }
+
+    .ref-item.active .ref-thumb-16-10 {
+      border-color: var(--bg-paper);
+    }
+
+    .ref-item-meta {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ref-item-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ref-item-sub {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-style: italic;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ref-right {
+      padding: 22px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      background: var(--bg-paper);
+    }
+
+    .ref-frame-16-10 {
+      width: 100%;
+      max-width: calc((100vh - 375px) * 1.6);
+      border: var(--border);
+      background: var(--bg-paper);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ref-app-box {
+      border: var(--border);
+      padding: 11px 15px;
+      background: var(--bg-paper-muted);
+    }
+
+    .ref-app-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* Section 05: Producción */
+    .prod-container {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+
+    .sub-nav-bar {
+      border-bottom: var(--border);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-paper);
+      flex-shrink: 0;
+    }
+
+    .sub-nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-tab-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border: var(--border);
+      background: var(--bg-paper);
+      color: var(--ink);
+      cursor: pointer;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sub-tab-btn:hover {
+      background: var(--bg-paper-muted);
+    }
+
+    .sub-tab-btn.active {
+      background: var(--ink);
+      color: var(--bg-paper);
+    }
+
+    .prod-workspace {
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .grid-2-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      height: 100%;
+    }
+
+    .prod-col {
+      padding: 26px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    /* Gantt Schedule */
+    .gantt-wrapper {
+      padding: 26px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .gantt-scroll-wrap {
+      width: 100%;
+    }
+
+    .gantt-table {
+      width: 100%;
+      border-top: var(--border);
+      border-left: var(--border);
+    }
+
+    .gantt-header {
+      display: grid;
+      grid-template-columns: 32% repeat(6, 11.3333%);
+      background: var(--ink);
+      color: var(--bg-paper);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .gantt-header > div {
+      padding: 10px 12px;
+      border-right: 1px solid var(--bg-paper);
+      border-bottom: var(--border);
+      text-align: center;
+    }
+
+    .gantt-header > div:first-child {
+      text-align: left;
+    }
+
+    .gantt-header > div:last-child {
+      border-right: var(--border);
+    }
+
+    .gantt-row {
+      display: grid;
+      grid-template-columns: 32% 68%;
+      border-bottom: var(--border);
+      cursor: pointer;
+      background: var(--bg-paper);
+    }
+
+    .gantt-row:hover {
+      background: var(--bg-paper-muted);
+    }
+
+    .gantt-row.active {
+      background: #DCDCD2;
+    }
+
+    .gantt-phase-cell {
+      padding: 12px 14px;
+      border-right: var(--border);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      background: inherit;
+    }
+
+    .gantt-track-cell {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      height: 42px;
+    }
+
+    .gantt-month-grid {
+      border-right: var(--border);
+      height: 100%;
+    }
+
+    .gantt-bar {
+      position: absolute;
+      top: 8px;
+      bottom: 8px;
+      background: var(--ink);
+      z-index: 2;
+    }
+
+    .gantt-summary-bar {
+      border: var(--border);
+      padding: 13px 18px;
+      background: var(--bg-paper-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    /* Budget & Colophon */
+    .budget-table {
+      width: 100%;
+      border-top: var(--border);
+      margin-top: 10px;
+    }
+
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 9px 0;
+      border-bottom: var(--border);
+      font-size: 13.5px;
+      gap: 12px;
+    }
+
+    .budget-row.total {
+      background: var(--ink);
+      color: var(--bg-paper);
+      padding: 11px 12px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .colophon-seal-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .colophon-seal-display {
+      width: 100px;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       MOBILE & PORTRAIT TABLET ADAPTATION (FLUJO VERTICAL EDITORIAL <= 900px)
+       Desktop (> 900px) stays 100% locked without scroll.
+       ========================================================================= */
+    @media (max-width: 900px) {
+      html, body {
+        width: 100%;
+        height: auto;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      .desktop-only {
+        display: none !important;
+      }
+
+      .mobile-only {
+        display: inline-block;
+      }
+
+      /* Two-tier sticky header */
+      #top-header {
+        position: sticky;
+        top: 0;
+        height: auto;
+        padding: 10px 16px 0 16px;
+        flex-wrap: wrap;
+        gap: 10px;
+        z-index: 100;
+      }
+
+      .brand-group {
+        order: 1;
+        gap: 8px;
+        align-items: baseline;
+      }
+
+      .brand-title {
+        font-size: 22px;
+      }
+
+      .brand-sub {
+        font-size: 10px;
+      }
+
+      .header-actions {
+        order: 2;
+        gap: 8px;
+      }
+
+      .sfx-btn {
+        padding: 7px 10px;
+        font-size: 10.5px;
+      }
+
+      .kromo-seal-display {
+        width: 34px;
+        height: 34px;
+      }
+
+      .main-nav {
+        order: 3;
+        width: calc(100% + 32px);
+        margin: 0 -16px;
+        padding: 8px 16px;
+        border-top: var(--border);
+        background: var(--bg-paper);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+
+      .main-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-btn {
+        padding: 8px 12px;
+        font-size: 10.5px;
+      }
+
+      /* Flowing main viewport */
+      #main-viewport {
+        height: auto;
+        min-height: calc(100vh - 150px);
+        overflow: visible;
+        flex: 1;
+      }
+
+      /* Stack all split grids into vertical flow */
+      .split-50-50,
+      .split-54-46,
+      .split-42-58,
+      .grid-2-equal {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+      }
+
+      .border-right {
+        border-right: none;
+        border-bottom: var(--border);
+      }
+
+      /* Studio column & 16:10 frames */
+      .studio-column {
+        height: auto;
+        padding: 16px;
+        overflow: visible;
+      }
+
+      .frame-16-10-unit,
+      .ref-frame-16-10 {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      .frame-top-bar {
+        height: auto;
+        min-height: 36px;
+        padding: 6px 10px;
+        flex-wrap: wrap;
+      }
+
+      .frame-bottom-bar {
+        height: auto;
+        min-height: 34px;
+        padding: 6px 10px;
+        font-size: 10px;
+      }
+
+      .hud-tag {
+        font-size: 10.5px;
+      }
+
+      .hud-btn {
+        font-size: 10px;
+        padding: 5px 8px;
+      }
+
+      /* Section sheets & columns */
+      .project-sheet,
+      .roster-right,
+      .vs-right,
+      .ref-right,
+      .prod-col,
+      .gantt-wrapper {
+        height: auto;
+        padding: 20px 16px;
+        gap: 20px;
+        overflow: visible;
+      }
+
+      .main-h1 {
+        font-size: 22px;
+      }
+
+      .fighter-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      .fighter-title {
+        font-size: 23px;
+      }
+
+      .body-copy {
+        font-size: 14.5px;
+      }
+
+      .cta-bar-btn {
+        margin-top: 4px;
+        padding: 0 14px;
+        font-size: 11px;
+      }
+
+      /* Roster 2-column grid on mobile for comfortable tap & readability */
+      .roster-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .vs-center-emblem {
+        font-size: 20px;
+        padding: 4px 10px;
+      }
+
+      /* References: active preview on top, list below */
+      .ref-right {
+        order: -1;
+        border-bottom: var(--border);
+      }
+
+      .ref-left {
+        height: auto;
+        overflow: visible;
+        padding: 20px 16px;
+      }
+
+      .ref-item {
+        padding: 6px 8px;
+      }
+
+      /* Section 05: Production sub-navigation & horizontal Gantt */
+      .sub-nav-bar {
+        padding: 10px 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .sub-nav-tabs {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+
+      .sub-nav-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .prod-workspace {
+        overflow: visible;
+      }
+
+      .gantt-scroll-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-right: var(--border);
+      }
+
+      .gantt-table {
+        min-width: 640px;
+      }
+
+      .gantt-header > div:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 4;
+        background: var(--ink);
+      }
+
+      .gantt-phase-cell {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        background: var(--bg-paper);
+        font-size: 10.5px;
+        padding: 10px;
+      }
+
+      .gantt-row.active .gantt-phase-cell {
+        background: #DCDCD2;
+      }
+
+      .gantt-summary-bar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 12px 14px;
+      }
+
+      .colophon-seal-display {
+        width: 74px;
+        height: 74px;
+      }
+
+      /* Lightbox mobile fit */
+      .lightbox-overlay {
+        padding: 12px;
+      }
+
+      .lightbox-box {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      /* Stacked footer */
+      #bottom-footer {
+        height: auto;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        padding: 14px 16px;
+        font-size: 10px;
+        line-height: 1.4;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .spec-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+        padding: 10px 0;
+      }
+
+      .budget-row {
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .budget-row.total {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain" id="paper-grain-layer"></div>
+
+  <!-- FULLSCREEN LIGHTBOX MODAL (ONLY FOR ROSTER & COMBATES VS) -->
+  <div class="lightbox-overlay" id="kromo-lightbox" aria-hidden="true">
+    <div class="lightbox-box" id="lightbox-box">
+      <div class="frame-top-bar">
+        <span class="hud-tag" id="lightbox-label">KROMO // VISTA COMPLETA</span>
+        <button class="hud-btn" id="lightbox-close-btn">[× CERRAR]</button>
+      </div>
+      <div class="lightbox-media" id="lightbox-media"></div>
+    </div>
+  </div>
+
+  <!-- FIXED TOP HEADER (64px on desktop / 2-tier sticky on mobile) -->
+  <header id="top-header">
+    <div class="brand-group" id="brand-home-btn" title="Volver a 01 PROYECTO">
+      <span class="brand-title">KROMO</span>
+      <span class="brand-sub">DOSSIER PIN // 2026-2027</span>
+    </div>
+
+    <nav class="main-nav" aria-label="Secciones principales">
+      <button class="nav-btn active" data-tab="0">01 PROYECTO</button>
+      <button class="nav-btn" data-tab="1">02 ROSTER (06)</button>
+      <button class="nav-btn" data-tab="2">03 COMBATES VS</button>
+      <button class="nav-btn" data-tab="3">04 REFERENTES</button>
+      <button class="nav-btn" data-tab="4">05 PRODUCCIÓN</button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="sfx-btn" id="sfx-toggle-btn">SFX OFF</button>
+      <div class="seal-wrapper">
+        <div class="kromo-seal-display">
+          <div class="kromo-seal-rotator" id="header-seal-slot"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT VIEWPORT -->
+  <main id="main-viewport"></main>
+
+  <!-- FIXED BOTTOM FOOTER (40px on desktop / stacked on mobile) -->
+  <footer id="bottom-footer">
+    <div>AUTORÍA: MOISÉS MARÍN ACOSTA · TUTORÍA: CLAUDIA ALONSO Y RICARDO CANA</div>
+    <div>ESCUELA DE ARTE DE MURCIA</div>
+    <div class="desktop-only">TECLAS [1–5] NAVEGACIÓN RÁPIDA</div>
+    <div class="mobile-only">TOCA UNA FOTO EN ROSTER / VS PARA AMPLIAR</div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. STATE & DATA (EDITA AQUÍ TUS RUTAS DE IMÁGENES)
+      // =========================================================================
+      const ASSET_PATHS = {
+        seal: 'recursos/Sello Kromo.png',
+        cover: 'img/KROMO 1.jpg',
+        roster: {
+          'KRM-01_splash': 'img/KROMO 1.jpg',
+          'KRM-01_action': 'img/KROMO 2.jpg',
+          'KRM-02_splash': 'img/KROMO 3.jpg',
+          'KRM-02_action': 'img/KROMO 4.jpg',
+          'KRM-03_splash': null,
+          'KRM-03_action': null,
+          'KRM-04_splash': null,
+          'KRM-04_action': null,
+          'KRM-05_splash': null,
+          'KRM-05_action': null,
+          'KRM-06_splash': null,
+          'KRM-06_action': null
+        },
+        vs: {
+          'VS-01': null,
+          'VS-02': null,
+          'VS-03': null
+        },
+        references: {
+          '01': 'referentes/GTA.jpg',
+          '02': 'referentes/Kenneth Anderson.jpg',
+          '03': 'referentes/Marco Bambilla.jpg',
+          '04': 'referentes/NadiaLee.jpg',
+          '05': 'referentes/Tekken.jpg',
+          '06': 'referentes/KillBill.jpg',
+          '07': 'referentes/032C.jpg',
+          '08': 'referentes/Hugo Comte.jpg'
+        }
+      };
+
+      const state = {
+        activeTab: 0,
+        rosterIndex: 0,
+        rosterPose: 'splash', // 'splash' | 'action'
+        vsIndex: 0,
+        refIndex: 0,
+        prodSubTab: 0,
+        ganttIndex: 0,
+        sfxEnabled: false
+      };
+
+      const CHARACTERS = [
+        {
+          id: 'KRM-01',
+          num: '01',
+          name: 'KENJI',
+          shortArch: 'Katana & Streetwear Amarillo',
+          archetype: 'SAMURÁI URBANO // ARQUETIPO Y2K',
+          lore: 'Obsesionado con el cine de culto y el corte limpio. Lleva acero templado a juego con cazadora amarilla de piel y gafas envolventes plateadas, convirtiendo cada duelo en una coreografía milimétrica sin rastro de remordimiento.',
+          weapon: 'Katana de acero templado con empuñadura trenzada',
+          styling: 'Cazadora biker amarilla mostaza, camiseta negra, gafas visor Y2K',
+          lighting: 'Esquema duro Godox 45° + contra perimetral sobre ciclorama neutro'
+        },
+        {
+          id: 'KRM-02',
+          num: '02',
+          name: 'VIPER',
+          shortArch: 'Parka Pelo & Armamento Táctico',
+          archetype: 'TIRADOR DE PASARELA // CALIBRE DE ESTATUS',
+          lore: 'Ex-repartidor convertido en icono de pasarela callejera. Para él, el calibre no mide el peligro, sino el estatus; colecciona piezas balísticas como quien colecciona joyería de oro y piel sintética.',
+          weapon: 'Subfusil táctico negro mate + pistola en escorzo angular',
+          styling: 'Parka de cuero negro con capucha de pelo sintético y cadena dorada',
+          lighting: 'Luz cenital recortada + relleno frío lateral para textura de piel'
+        },
+        {
+          id: 'KRM-03',
+          num: '03',
+          name: '?????',
+          shortArch: 'Por desvelar',
+          archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
+          lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
+          weapon: '?????',
+          styling: '?????',
+          lighting: '?????'
+        },
+        {
+          id: 'KRM-04',
+          num: '04',
+          name: '?????',
+          shortArch: 'Por desvelar',
+          archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
+          lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
+          weapon: '?????',
+          styling: '?????',
+          lighting: '?????'
+        },
+        {
+          id: 'KRM-05',
+          num: '05',
+          name: '?????',
+          shortArch: 'Por desvelar',
+          archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
+          lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
+          weapon: '?????',
+          styling: '?????',
+          lighting: '?????'
+        },
+        {
+          id: 'KRM-06',
+          num: '06',
+          name: '?????',
+          shortArch: 'Por desvelar',
+          archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
+          lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
+          weapon: '?????',
+          styling: '?????',
+          lighting: '?????'
+        }
+      ];
+
+      const MATCHUPS = [
+        {
+          id: 'VS-01',
+          title: '????? VS ?????',
+          leftTag: 'P1 // ?????',
+          rightTag: 'P2 // ?????'
+        },
+        {
+          id: 'VS-02',
+          title: '????? VS ?????',
+          leftTag: 'P1 // ?????',
+          rightTag: 'P2 // ?????'
+        },
+        {
+          id: 'VS-03',
+          title: '????? VS ?????',
+          leftTag: 'P1 // ?????',
+          rightTag: 'P2 // ?????'
+        }
+      ];
+
+      const REFERENCES = [
+        {
+          id: '01',
+          group: 'ANTECEDENTE',
+          title: 'JOSEPH DELAPPE',
+          subtitle: 'Elegy: GTA USA Gun Homicides',
+          desc: 'Recrea y retransmite dentro de GTA V las muertes reales por armas de fuego ocurridas en EE. UU., confrontando la frialdad estadística y lúdica del videojuego con la violencia real.',
+          app: 'Sirve como base crítica para cuestionar cómo la interfaz del videojuego anestesia nuestra percepción ante el armamento.'
+        },
+        {
+          id: '02',
+          group: 'ANTECEDENTE',
+          title: 'KENNETH ANDERSON',
+          subtitle: 'Glamcult Magazine Identity',
+          desc: 'Serie editorial donde construye retratos de personajes arquetípicos muy marcados en estudio, para después hacerlos interactuar y enfrentarse entre sí como un catálogo vivo.',
+          app: 'Define la metodología central de KROMO: crear retratos individuales de arquetipos en estudio y cruzarlos en escenas de combate.'
+        },
+        {
+          id: '03',
+          group: 'ANTECEDENTE',
+          title: 'MARCO BRAMBILLA',
+          subtitle: 'Civilization',
+          desc: 'Acumula y recontextualiza secuencias icónicas de violencia, tiroteos y duelos del cine de Hollywood para evidenciar cómo la repetición convierte la brutalidad en puro espectáculo.',
+          app: 'Fundamenta la idea de repetición estética y acumulación de códigos de acción despojados de consecuencias reales.'
+        },
+        {
+          id: '04',
+          group: 'ANTECEDENTE',
+          title: 'NADIA LEE COHEN',
+          subtitle: 'Hello My Name Is',
+          desc: 'Personajes ficticios hiperestilizados con poses icónicas que funcionan casi como un catálogo de selección de personajes con su propia identidad y micro-historia.',
+          app: 'Inspira la creación de fichas de personaje con nombre propio, vestuario cerrado y un micro-lore que sintetiza su rol.'
+        },
+        {
+          id: '05',
+          group: 'REFERENTE',
+          title: 'FIGHTERS ARCADE',
+          subtitle: 'Tekken 8, Street Fighter, Guilty Gear',
+          desc: 'La arquitectura visual de los rosters de selección, los splash arts de presentación donde cada luchador se define en una sola pose y el lenguaje corporal exagerado.',
+          app: 'Aporta la estructura de roster seleccionable, las poses de presentación y el formato de enfrentamiento VS.'
+        },
+        {
+          id: '06',
+          group: 'REFERENTE',
+          title: 'CINE DE ACCIÓN',
+          subtitle: 'Kill Bill, John Wick',
+          desc: 'La coreografía del combate tratada como una pieza de danza o moda, donde el vestuario pesa tanto como el arma (cazadora amarilla, sastrería negra, katana).',
+          app: 'Guía la dirección de arte del vestuario y la coreografía teatral de las armas como accesorios de moda.'
+        },
+        {
+          id: '07',
+          group: 'REFERENTE',
+          title: 'DISEÑO EDITORIAL BRUTALISTA',
+          subtitle: '032c, Mike Meiré',
+          desc: 'Retículas crudas visibles, tipografías geométricas de alto impacto y bloques tipo ficha técnica (HUD) sobre papel mate.',
+          app: 'Determina la maquetación del fanzine y de este dossier: papel #E8E8E1, filetes de 1px y tipografía Space Grotesk.'
+        },
+        {
+          id: '08',
+          group: 'REFERENTE',
+          title: 'HUGO COMTE',
+          subtitle: 'Nikita',
+          desc: 'Retratos de estudio con iluminación dura, estética de finales de los 90 e Y2K y poses de acción congeladas que trasladan el imaginario de los videojuegos a la revista.',
+          app: 'Marca el esquema de iluminación dura con flashes Godox, las gafas Y2K y el acabado brillante sobre fondo neutro.'
+        }
+      ];
+
+      const GANTT_PHASES = [
+        {
+          code: '01. INVESTIGACIÓN Y LORE',
+          left: 0,
+          width: 16.67,
+          period: 'DICIEMBRE 2026',
+          detail: 'Estado de la cuestión, análisis de antecedentes (DeLappe, Anderson, Brambilla), redacción del statement y definición de los 6 arquetipos.'
+        },
+        {
+          code: '02. CASTING, ESTILISMO Y PROPS',
+          left: 16.67,
+          width: 23.33,
+          period: 'ENERO — MEDIADOS DE FEBRERO 2027',
+          detail: 'Selección de los 6 modelos, cesión de derechos, búsqueda de vestuario urbano Y2K y adquisición/preparación de réplicas y armas de atrezzo.'
+        },
+        {
+          code: '03. CAPTURA (6 PERSONAJES)',
+          left: 0,
+          width: 56.3,
+          period: 'DICIEMBRE 2026 — MARZO 2027',
+          detail: 'Sesiones individuales en el plató de la Escuela de Arte de Murcia (10–12 fotografías: retrato splash art y toma de acción por cada luchador).'
+        },
+        {
+          code: '04. CAPTURA (COMBATES VS)',
+          left: 50,
+          width: 16.67,
+          period: 'MARZO 2027',
+          detail: 'Coreografía en pareja y sesiones de enfrentamiento entre arquetipos (3 a 5 escenas VS con óptica angular y flashes Godox).'
+        },
+        {
+          code: '05. SELECCIÓN Y POSTPRODUCCIÓN',
+          left: 66.67,
+          width: 16.67,
+          period: 'ABRIL 2027',
+          detail: 'Curaduría final de contactos en Lightroom, etalonaje editorial, retoque de piel/brillos metálicos en Photoshop y preparación de artes finales.'
+        },
+        {
+          code: '06. MAQUETACIÓN E IMPRESIÓN',
+          left: 83.33,
+          width: 16.67,
+          period: 'MAYO 2027',
+          detail: 'Diseño editorial en InDesign del fanzine de 20 páginas (Dossier A3 plegado en papel mate 170g) e impresión física de 3 obras finales.'
+        }
+      ];
+
+      function isMobileViewport() {
+        return window.innerWidth <= 900;
+      }
+
+      // =========================================================================
+      // 2. COMPLETE WEB AUDIO API ARCADE-EDITORIAL SYNTHESIZER
+      // =========================================================================
+      const SoundEngine = {
+        ctx: null,
+        lastHoverTime: 0,
+
+        init: function () {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        },
+
+        play: function (type) {
+          if (!state.sfxEnabled && type !== 'toggleOn') return;
+          try {
+            this.init();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+
+            if (type === 'hover') {
+              if (now - this.lastHoverTime < 0.045) return;
+              this.lastHoverTime = now;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(1150, now);
+              osc.frequency.exponentialRampToValueAtTime(620, now + 0.022);
+              gain.gain.setValueAtTime(0.022, now);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.022);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.025);
+            } else if (type === 'select') {
+              const filter = this.ctx.createBiquadFilter();
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(2400, now);
+              filter.connect(this.ctx.destination);
+
+              const notes = [523.25, 783.99];
+              notes.forEach(function (freq, idx) {
+                const start = now + idx * 0.048;
+                const osc = SoundEngine.ctx.createOscillator();
+                const gain = SoundEngine.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(freq, start);
+                gain.gain.setValueAtTime(0.04, start);
+                gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.055);
+                osc.connect(gain);
+                gain.connect(filter);
+                osc.start(start);
+                osc.stop(start + 0.06);
+              });
+            } else if (type === 'tab') {
+              const bufferSize = Math.floor(this.ctx.sampleRate * 0.032);
+              const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+              const data = noiseBuffer.getChannelData(0);
+              for (let i = 0; i < bufferSize; i++) {
+                data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+              }
+              const noise = this.ctx.createBufferSource();
+              noise.buffer = noiseBuffer;
+              const nFilter = this.ctx.createBiquadFilter();
+              nFilter.type = 'bandpass';
+              nFilter.frequency.setValueAtTime(1800, now);
+              const nGain = this.ctx.createGain();
+              nGain.gain.setValueAtTime(0.07, now);
+              nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.032);
+              noise.connect(nFilter);
+              nFilter.connect(nGain);
+              nGain.connect(this.ctx.destination);
+              noise.start(now);
+
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(320, now + 0.015);
+              osc.frequency.exponentialRampToValueAtTime(640, now + 0.085);
+              gain.gain.setValueAtTime(0.045, now + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now + 0.015);
+              osc.stop(now + 0.095);
+            } else if (type === 'vs') {
+              const sub = this.ctx.createOscillator();
+              const subGain = this.ctx.createGain();
+              sub.type = 'sine';
+              sub.frequency.setValueAtTime(125, now);
+              sub.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+              subGain.gain.setValueAtTime(0.001, now);
+              subGain.gain.linearRampToValueAtTime(0.14, now + 0.012);
+              subGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.18);
+              sub.connect(subGain);
+              subGain.connect(this.ctx.destination);
+              sub.start(now);
+              sub.stop(now + 0.19);
+
+              const chimeNotes = [587.33, 880.0];
+              chimeNotes.forEach(function (freq, idx) {
+                const start = now + 0.018 + idx * 0.038;
+                const osc = SoundEngine.ctx.createOscillator();
+                const gain = SoundEngine.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, start);
+                gain.gain.setValueAtTime(0.0008, start);
+                gain.gain.linearRampToValueAtTime(0.042, start + 0.01);
+                gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.16);
+                osc.connect(gain);
+                gain.connect(SoundEngine.ctx.destination);
+                osc.start(start);
+                osc.stop(start + 0.17);
+              });
+            } else if (type === 'toggleOn') {
+              const chord = [440, 554.37, 659.25, 880];
+              chord.forEach(function (freq, idx) {
+                const t = now + idx * 0.035;
+                const osc = SoundEngine.ctx.createOscillator();
+                const gain = SoundEngine.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(0.032, t);
+                gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.12);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.13);
+              }, this);
+            }
+          } catch (e) {}
+        }
+      };
+
+      document.addEventListener('mouseover', function (e) {
+        const target = e.target.closest('button, .brand-group, .gantt-row');
+        if (target && !target.dataset.hovered) {
+          target.dataset.hovered = '1';
+          SoundEngine.play('hover');
+          target.addEventListener('mouseleave', function () {
+            delete target.dataset.hovered;
+          }, { once: true });
+        }
+      });
+
+      // =========================================================================
+      // 3. KROMO CIRCULAR SEAL RENDERER (STATIC DISPLAY ONLY)
+      // =========================================================================
+      function getDefaultSealSvg() {
+        return [
+          '<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">',
+          '  <circle cx="60" cy="60" r="56" fill="none" stroke="#141414" stroke-width="4.5"/>',
+          '  <circle cx="60" cy="60" r="33" fill="none" stroke="#141414" stroke-width="2.5"/>',
+          '  <defs>',
+          '    <path id="kromoRingPath" d="M 60,60 m -43,0 a 43,43 0 1,1 86,0 a 43,43 0 1,1 -86,0"/>',
+          '  </defs>',
+          '  <text fill="#141414" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13.5" letter-spacing="2.4">',
+          '    <textPath href="#kromoRingPath" startOffset="3%">• KROMO • KROMO</textPath>',
+          '  </text>',
+          '  <line x1="60" y1="4" x2="60" y2="13" stroke="#141414" stroke-width="2.5"/>',
+          '  <line x1="60" y1="107" x2="60" y2="116" stroke="#141414" stroke-width="2.5"/>',
+          '  <g transform="translate(60,60) rotate(-14)">',
+          '    <text x="0" y="12" text-anchor="middle" fill="#141414" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="36">K</text>',
+          '  </g>',
+          '</svg>'
+        ].join('');
+      }
+
+      function renderAllSeals() {
+        const headerSlot = document.getElementById('header-seal-slot');
+        const colophonSlot = document.getElementById('colophon-seal-slot');
+        const content = '<img src="' + encodeURI(ASSET_PATHS.seal) + '" alt="Logo KROMO" style="width:100%;height:100%;object-fit:contain;border-radius:50%!important;" />';
+
+        if (headerSlot) {
+          headerSlot.innerHTML = content;
+          const hImg = headerSlot.querySelector('img');
+          if (hImg) {
+            hImg.onerror = function () {
+              headerSlot.innerHTML = getDefaultSealSvg();
+            };
+          }
+        }
+
+        if (colophonSlot) {
+          colophonSlot.innerHTML = content;
+          const cImg = colophonSlot.querySelector('img');
+          if (cImg) {
+            cImg.onerror = function () {
+              colophonSlot.innerHTML = getDefaultSealSvg();
+            };
+          }
+        }
+      }
+
+      // =========================================================================
+      // 4. FULLSCREEN LIGHTBOX (ONLY FOR 02 ROSTER & 03 COMBATES VS)
+      // =========================================================================
+      const paperGrainLayer = document.getElementById('paper-grain-layer');
+      const lightboxEl = document.getElementById('kromo-lightbox');
+      const lightboxLabel = document.getElementById('lightbox-label');
+      const lightboxMedia = document.getElementById('lightbox-media');
+      const lightboxCloseBtn = document.getElementById('lightbox-close-btn');
+
+      function openLightboxFromSlot(slotEl, labelText) {
+        if (!slotEl) return;
+        const imgEl = slotEl.querySelector('img');
+        const canvasEl = slotEl.querySelector('canvas');
+        const vsBadgeEl = slotEl.querySelector('.vs-center-emblem');
+
+        let src = '';
+        if (imgEl && imgEl.src) {
+          src = imgEl.src;
+        } else if (canvasEl) {
+          src = canvasEl.toDataURL('image/png');
+        }
+        if (!src) return;
+
+        lightboxLabel.textContent = labelText;
+        lightboxMedia.innerHTML =
+          '<img src="' + src + '" alt="' + labelText + '" />' +
+          (vsBadgeEl ? '<div class="vs-center-emblem">VS</div>' : '');
+
+        if (paperGrainLayer) paperGrainLayer.style.display = 'none';
+        lightboxEl.classList.add('open');
+        lightboxEl.setAttribute('aria-hidden', 'false');
+        SoundEngine.play('select');
+      }
+
+      function closeLightbox() {
+        if (!lightboxEl.classList.contains('open')) return;
+        lightboxEl.classList.remove('open');
+        lightboxEl.setAttribute('aria-hidden', 'true');
+        lightboxMedia.innerHTML = '';
+        if (paperGrainLayer) paperGrainLayer.style.display = 'block';
+        SoundEngine.play('tab');
+      }
+
+      lightboxCloseBtn.addEventListener('click', closeLightbox);
+      lightboxEl.addEventListener('click', function (e) {
+        if (e.target === lightboxEl) {
+          closeLightbox();
+        }
+      });
+
+      // =========================================================================
+      // 5. MEDIA SLOT RENDERER FOR 16:10 FRAMES
+      // =========================================================================
+      function renderMediaSlot(containerId, assetPath, altText, fallbackDrawFn, extraOverlayHtml) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+
+        if (assetPath) {
+          container.innerHTML = '<img src="' + encodeURI(assetPath) + '" alt="' + altText + '" />' + (extraOverlayHtml || '');
+          const imgEl = container.querySelector('img');
+          if (imgEl) {
+            imgEl.onerror = function () {
+              container.innerHTML = '<canvas></canvas>' + (extraOverlayHtml || '');
+              fallbackDrawFn(container.querySelector('canvas'));
+            };
+          }
+        } else {
+          container.innerHTML = '<canvas></canvas>' + (extraOverlayHtml || '');
+          fallbackDrawFn(container.querySelector('canvas'));
+        }
+      }
+
+      // =========================================================================
+      // 6. PROCEDURAL HTML5 CANVAS RENDERER (EXACT 16:10 — 1600x1000)
+      // =========================================================================
+      function drawStudioBackdrop(ctx, w, h) {
+        const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+        grad.addColorStop(0, '#9A9EA1');
+        grad.addColorStop(0.65, '#7D8184');
+        grad.addColorStop(1, '#5D6164');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = 'rgba(20, 20, 20, 0.12)';
+        ctx.fillRect(0, h - 34, w, 34);
+      }
+
+      function drawQuestionMark(ctx, cx, cy, fontSize) {
+        ctx.save();
+        ctx.font = '700 ' + fontSize + 'px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        ctx.fillStyle = 'rgba(232, 232, 225, 0.22)';
+        ctx.fillText('?', cx + 8, cy + 8);
+
+        ctx.fillStyle = '#141414';
+        ctx.fillText('?', cx, cy);
+        ctx.restore();
+      }
+
+      function drawFighterPortrait(canvas, charIdx, pose) {
+        const w = 1600;
+        const h = 1000;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        drawStudioBackdrop(ctx, w, h);
+
+        if (charIdx >= 2) {
+          drawQuestionMark(ctx, w * 0.5, h * 0.51, 380);
+          return;
+        }
+
+        const cx = w * 0.52;
+        const isAction = pose === 'action';
+        const lean = isAction ? (charIdx % 2 === 0 ? -45 : 45) : 0;
+
+        ctx.save();
+        ctx.translate(cx + lean, h);
+        const s = 1.92;
+        ctx.scale(s, s);
+
+        if (charIdx === 0) {
+          // KENJI
+          ctx.save();
+          ctx.translate(0, -305);
+          ctx.rotate(isAction ? -0.22 : -0.03);
+          ctx.fillStyle = '#1B1D24';
+          ctx.fillRect(-260, -11, 135, 22);
+          ctx.strokeStyle = '#D8C99B';
+          ctx.lineWidth = 2.5;
+          for (let x = -248; x < -132; x += 18) {
+            ctx.beginPath();
+            ctx.moveTo(x, -10);
+            ctx.lineTo(x + 9, 10);
+            ctx.moveTo(x + 9, -10);
+            ctx.lineTo(x, 10);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#3B352D';
+          ctx.fillRect(-125, -24, 11, 48);
+          ctx.fillStyle = '#C9A84E';
+          ctx.fillRect(-114, -10, 15, 20);
+          const bladeGrad = ctx.createLinearGradient(0, -10, 0, 10);
+          bladeGrad.addColorStop(0, '#F5F7FA');
+          bladeGrad.addColorStop(0.55, '#B6BCC2');
+          bladeGrad.addColorStop(1, '#757B80');
+          ctx.fillStyle = bladeGrad;
+          ctx.beginPath();
+          ctx.moveTo(-99, -10);
+          ctx.lineTo(255, -6);
+          ctx.lineTo(278, 8);
+          ctx.lineTo(-99, 10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          const jktGrad = ctx.createLinearGradient(-180, -300, 180, 0);
+          jktGrad.addColorStop(0, '#E7C14C');
+          jktGrad.addColorStop(0.5, '#D1A431');
+          jktGrad.addColorStop(1, '#9E781E');
+          ctx.fillStyle = jktGrad;
+          ctx.beginPath();
+          ctx.moveTo(-195, 0);
+          ctx.lineTo(-165, -240);
+          ctx.quadraticCurveTo(-110, -300, -42, -305);
+          ctx.lineTo(42, -305);
+          ctx.quadraticCurveTo(125, -295, 165, -225);
+          ctx.lineTo(185, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#1D1B1B';
+          ctx.beginPath();
+          ctx.moveTo(-48, 0);
+          ctx.lineTo(-36, -285);
+          ctx.lineTo(36, -285);
+          ctx.lineTo(48, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-42, -305);
+          ctx.lineTo(-56, 0);
+          ctx.moveTo(42, -305);
+          ctx.lineTo(56, 0);
+          ctx.stroke();
+
+          ctx.fillStyle = jktGrad;
+          ctx.beginPath();
+          ctx.moveTo(-195, -80);
+          ctx.lineTo(-222, -285);
+          ctx.lineTo(-142, -285);
+          ctx.lineTo(-112, -135);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#D9A78C';
+          ctx.fillRect(-216, -318, 74, 38);
+          ctx.strokeRect(-216, -318, 74, 38);
+          ctx.fillStyle = '#4A4D50';
+          ctx.fillRect(-190, -326, 18, 8);
+
+          ctx.fillStyle = '#C99377';
+          ctx.fillRect(-26, -340, 52, 48);
+          ctx.fillStyle = '#DFB096';
+          ctx.beginPath();
+          ctx.ellipse(8, -392, 56, 68, 0.06, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#191716';
+          ctx.beginPath();
+          ctx.arc(6, -415, 64, Math.PI * 0.95, Math.PI * 2.08);
+          ctx.lineTo(66, -392);
+          ctx.lineTo(32, -425);
+          ctx.lineTo(0, -408);
+          ctx.lineTo(-32, -430);
+          ctx.lineTo(-56, -388);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#141414';
+          ctx.fillRect(-26, -386, 20, 5);
+          ctx.fillRect(18, -386, 20, 5);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(-23, -378, 14, 6);
+          ctx.fillRect(21, -378, 14, 6);
+          ctx.fillStyle = '#141414';
+          ctx.beginPath();
+          ctx.arc(-16, -375, 3, 0, Math.PI * 2);
+          ctx.arc(28, -375, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.save();
+          ctx.translate(8, -406);
+          ctx.rotate(0.08);
+          ctx.fillStyle = '#E4E7EB';
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-60, -15);
+          ctx.lineTo(60, -15);
+          ctx.lineTo(55, 13);
+          ctx.lineTo(10, 13);
+          ctx.lineTo(0, 4);
+          ctx.lineTo(-10, 13);
+          ctx.lineTo(-55, 13);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#17191B';
+          ctx.fillRect(-51, -9, 41, 16);
+          ctx.fillRect(10, -9, 41, 16);
+          ctx.restore();
+        } else if (charIdx === 1) {
+          // VIPER
+          ctx.fillStyle = '#1B1C1E';
+          ctx.beginPath();
+          ctx.moveTo(-200, 0);
+          ctx.lineTo(-165, -280);
+          ctx.lineTo(165, -280);
+          ctx.lineTo(200, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#141414';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#564132';
+          ctx.beginPath();
+          ctx.ellipse(0, -390, 84, 92, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#2B1E16';
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
+
+          ctx.fillStyle = '#D8A98E';
+          ctx.beginPath();
+          ctx.ellipse(6, -390, 46, 58, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#473427';
+          ctx.beginPath();
+          ctx.moveTo(-56, -445);
+          ctx.quadraticCurveTo(8, -390, -15, -335);
+          ctx.lineTo(-60, -352);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#141414';
+          ctx.fillRect(14, -390, 20, 5);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(16, -380, 15, 6);
+          ctx.fillStyle = '#141414';
+          ctx.beginPath();
+          ctx.arc(23, -377, 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillRect(-8, -352, 28, 3);
+
+          ctx.strokeStyle = '#D8B24C';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(0, -280, 36, 0.2, Math.PI - 0.2);
+          ctx.stroke();
+
+          ctx.save();
+          if (isAction) {
+            ctx.translate(32, -195);
+            ctx.fillStyle = '#242629';
+            ctx.strokeStyle = '#141414';
+            ctx.lineWidth = 3;
+            ctx.fillRect(-45, -30, 120, 54);
+            ctx.strokeRect(-45, -30, 120, 54);
+            ctx.fillStyle = '#0F1012';
+            ctx.beginPath();
+            ctx.arc(48, -4, 17, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#8F9396';
+            ctx.stroke();
+          } else {
+            ctx.translate(-98, -225);
+            ctx.fillStyle = '#202225';
+            ctx.strokeStyle = '#141414';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(-20, -195, 40, 295);
+            ctx.strokeRect(-20, -195, 40, 295);
+            ctx.fillStyle = '#2F3237';
+            ctx.fillRect(-62, -45, 42, 85);
+            ctx.strokeRect(-62, -45, 42, 85);
+            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -205);
+            ctx.bezierCurveTo(-15, -230, 18, -250, -5, -275);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function drawVsArenaCanvas(canvas) {
+        const w = 1600;
+        const h = 1000;
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        drawStudioBackdrop(ctx, w, h);
+
+        ctx.strokeStyle = '#141414';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, 0);
+        ctx.lineTo(w * 0.5, h);
+        ctx.stroke();
+
+        drawQuestionMark(ctx, w * 0.25, h * 0.51, 310);
+        drawQuestionMark(ctx, w * 0.75, h * 0.51, 310);
+      }
+
+      function drawReferenceIllustration(canvas, idx, w, h) {
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        if (idx === 0) {
+          ctx.fillStyle = '#8FA7B5';
+          ctx.fillRect(0, 0, w, h * 0.55);
+          ctx.fillStyle = '#5B6268';
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.45);
+          ctx.quadraticCurveTo(w * 0.45, h * 0.52, w, h * 0.85);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = '#9EA4A8';
+          ctx.lineWidth = Math.max(2, w * 0.012);
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.44);
+          ctx.quadraticCurveTo(w * 0.46, h * 0.51, w * 0.72, h);
+          ctx.stroke();
+          ctx.strokeStyle = '#C7CDD1';
+          ctx.lineWidth = Math.max(2, w * 0.015);
+          ctx.beginPath();
+          ctx.arc(w * 0.25, h * 0.34, h * 0.18, 0.2, Math.PI * 1.3);
+          ctx.stroke();
+          ctx.fillStyle = '#D7CFC4';
+          ctx.fillRect(w * 0.64, h * 0.48, w * 0.07, h * 0.18);
+          ctx.fillStyle = '#C97B7B';
+          ctx.fillRect(w * 0.645, h * 0.66, w * 0.06, h * 0.16);
+        } else if (idx === 1) {
+          ctx.fillStyle = '#DCDEDF';
+          ctx.fillRect(0, 0, w, h * 0.76);
+          ctx.fillStyle = '#B8BCBF';
+          ctx.fillRect(0, h * 0.76, w, h * 0.24);
+          ctx.fillStyle = '#F2F3F4';
+          ctx.strokeStyle = '#6E7275';
+          ctx.lineWidth = Math.max(1.5, w * 0.002);
+          ctx.fillRect(w * 0.58, h * 0.72, w * 0.24, h * 0.12);
+          ctx.strokeRect(w * 0.58, h * 0.72, w * 0.24, h * 0.12);
+          ctx.fillStyle = '#18181A';
+          ctx.fillRect(w * 0.65, h * 0.16, w * 0.10, h * 0.34);
+          ctx.fillStyle = '#D6B8A6';
+          ctx.fillRect(w * 0.67, h * 0.50, w * 0.02, h * 0.22);
+          ctx.fillRect(w * 0.71, h * 0.50, w * 0.02, h * 0.22);
+          ctx.fillStyle = '#9EA1A3';
+          ctx.fillRect(w * 0.24, h * 0.28, w * 0.12, h * 0.46);
+          ctx.strokeStyle = '#18181A';
+          ctx.lineWidth = Math.max(2, w * 0.003);
+          ctx.beginPath();
+          ctx.arc(w * 0.31, h * 0.73, h * 0.13, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (idx === 2) {
+          const rad = ctx.createRadialGradient(w * 0.5, h * 0.42, 4, w * 0.5, h * 0.42, w * 0.55);
+          rad.addColorStop(0, '#E8F3FA');
+          rad.addColorStop(0.35, '#4A89B8');
+          rad.addColorStop(0.7, '#2A5934');
+          rad.addColorStop(1, '#1B2D1E');
+          ctx.fillStyle = rad;
+          ctx.fillRect(0, 0, w, h);
+          ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+          ctx.lineWidth = Math.max(1.5, w * 0.002);
+          for (let r = w * 0.04; r < w * 0.45; r += w * 0.045) {
+            ctx.beginPath();
+            ctx.arc(w * 0.5, h * 0.42, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#141414';
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.44, h * 0.11, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (idx === 3) {
+          ctx.fillStyle = '#C9A882';
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#5C3D2B';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.28, h);
+          ctx.lineTo(w * 0.34, h * 0.44);
+          ctx.lineTo(w * 0.66, h * 0.44);
+          ctx.lineTo(w * 0.72, h);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#6E1E24';
+          ctx.fillRect(w * 0.44, h * 0.42, w * 0.12, h * 0.58);
+          ctx.fillStyle = '#EFE6D5';
+          ctx.beginPath();
+          ctx.ellipse(w * 0.5, h * 0.28, w * 0.13, h * 0.21, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#DFB69B';
+          ctx.beginPath();
+          ctx.ellipse(w * 0.5, h * 0.31, w * 0.065, h * 0.12, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (idx === 4) {
+          ctx.fillStyle = '#1E2128';
+          ctx.fillRect(0, 0, w, h);
+          const glow = ctx.createRadialGradient(w * 0.3, h * 0.5, 5, w * 0.3, h * 0.5, w * 0.4);
+          glow.addColorStop(0, 'rgba(235, 86, 56, 0.85)');
+          glow.addColorStop(1, 'rgba(30, 33, 40, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = '#111216';
+          ctx.fillRect(w * 0.14, h * 0.12, w * 0.14, h * 0.88);
+          ctx.fillRect(w * 0.25, h * 0.28, w * 0.16, h * 0.72);
+          ctx.fillStyle = '#F2F2F2';
+          ctx.font = '700 ' + Math.max(9, Math.floor(h * 0.15)) + 'px Space Grotesk, sans-serif';
+          ctx.fillText('TEKKEN', w * 0.46, h * 0.56);
+          ctx.fillStyle = '#D9383A';
+          ctx.fillText('8', w * 0.84, h * 0.56);
+        } else if (idx === 5) {
+          ctx.fillStyle = '#E5B822';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(w * 0.48, 0);
+          ctx.lineTo(w * 0.56, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#132454';
+          ctx.beginPath();
+          ctx.moveTo(w * 0.48, 0);
+          ctx.lineTo(w, 0);
+          ctx.lineTo(w, h);
+          ctx.lineTo(w * 0.56, h);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = Math.max(2, w * 0.012);
+          ctx.beginPath();
+          ctx.moveTo(w * 0.48, 0);
+          ctx.lineTo(w * 0.56, h);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#38BDF8';
+          ctx.lineWidth = Math.max(2, w * 0.004);
+          ctx.beginPath();
+          ctx.arc(w * 0.78, h * 0.45, h * 0.34, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (idx === 6) {
+          ctx.fillStyle = '#E6E4DF';
+          ctx.fillRect(0, 0, w * 0.5, h);
+          ctx.fillStyle = '#1E2542';
+          ctx.fillRect(w * 0.5, 0, w * 0.5, h);
+          ctx.fillStyle = '#6B4836';
+          ctx.fillRect(w * 0.14, h * 0.12, w * 0.22, h * 0.88);
+          ctx.fillStyle = '#D7E3F5';
+          ctx.fillRect(w * 0.56, h * 0.08, w * 0.38, h * 0.84);
+          ctx.fillStyle = '#C43B2B';
+          ctx.font = '700 ' + Math.max(12, Math.floor(h * 0.32)) + 'px Space Grotesk, sans-serif';
+          ctx.fillText('032c', w * 0.05, h * 0.62);
+          ctx.fillStyle = '#E08C7E';
+          ctx.font = '700 ' + Math.max(10, Math.floor(h * 0.22)) + 'px Space Grotesk, sans-serif';
+          ctx.fillText('032c', w * 0.60, h * 0.55);
+        } else if (idx === 7) {
+          ctx.fillStyle = '#4A637D';
+          ctx.fillRect(0, 0, w * 0.48, h);
+          ctx.fillStyle = '#B8B6BA';
+          ctx.fillRect(w * 0.48, 0, w * 0.52, h);
+          ctx.fillStyle = '#3B2820';
+          ctx.beginPath();
+          ctx.arc(w * 0.22, h * 0.32, h * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#75787D';
+          ctx.fillRect(w * 0.10, h * 0.46, w * 0.28, h * 0.54);
+          ctx.fillStyle = '#DFB69D';
+          ctx.beginPath();
+          ctx.arc(w * 0.74, h * 0.34, h * 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#EFE3B8';
+          ctx.fillRect(w * 0.64, h * 0.16, w * 0.20, h * 0.22);
+          ctx.fillStyle = '#E5B822';
+          ctx.fillRect(w * 0.60, h * 0.52, w * 0.28, h * 0.48);
+        }
+      }
+
+      // =========================================================================
+      // 7. VIEW RENDERERS (STRICT 16:10 FRAMING)
+      // =========================================================================
+      const viewport = document.getElementById('main-viewport');
+
+      function renderSection01() {
+        const isCoverDone = Boolean(ASSET_PATHS.cover);
+
+        viewport.innerHTML = [
+          '<div class="split-50-50">',
+          '  <div class="studio-column border-right">',
+          '    <div class="frame-16-10-unit">',
+          '      <div class="frame-top-bar">',
+          '        <span class="hud-tag">KRM-01 // KENJI</span>',
+          '      </div>',
+          '      <div class="frame-media-16-10" id="cover-media-slot"></div>',
+          '      <div class="frame-bottom-bar">',
+          '        <span>FIG. 01 — ARQUETIPO DE ESTUDIO // RETRATO SPLASH ART</span>',
+          '        <span class="status-dot ' + (isCoverDone ? 'done' : 'pending') + '"></span>',
+          '      </div>',
+          '    </div>',
+          '  </div>',
+          '  <div class="project-sheet">',
+          '    <div>',
+          '      <div class="eyebrow">NATURALEZA: PERSONAL DE AUTOR · ÁREA: FOTOGRAFÍA Y DISEÑO EDITORIAL</div>',
+          '      <h1 class="main-h1">ESTETIZACIÓN DE LA VIOLENCIA Y ARQUETIPOS DE VIDEOJUEGOS</h1>',
+          '      <p class="body-copy">',
+          '        Este proyecto investiga la estetización de la violencia y la construcción de la identidad contemporánea a través de los códigos visuales de los videojuegos de lucha arcade. Mediante un roster de seis personajes arquetípicos con retratos de presentación tipo <em>splash art</em> y escenas de combate, se analiza cómo el consumo masivo de cine de acción y videojuegos ha anestesiado nuestro pudor ante la violencia. Al trasladar el armamento y el enfrentamiento físico a un entorno de estudio pulcro y estilizado, las armas dejan de percibirse como instrumentos de daño para convertirse en accesorios estéticos.',
+          '      </p>',
+          '      <div class="spec-table">',
+          '        <div class="spec-row">',
+          '          <div class="spec-key">06 PERSONAJES</div>',
+          '          <div class="spec-val">10–12 fotografías individuales (2 por luchador: retrato de presentación tipo <em>splash art</em> y toma de acción).</div>',
+          '        </div>',
+          '        <div class="spec-row">',
+          '          <div class="spec-key">03–05 COMBATES VS</div>',
+          '          <div class="spec-val">Escenas de enfrentamiento e interacción coreografiada entre personajes en plató.</div>',
+          '        </div>',
+          '        <div class="spec-row">',
+          '          <div class="spec-key">FANZINE 20 PÁGS + 3 OBRAS</div>',
+          '          <div class="spec-val">Maquetación editorial en papel estucado mate 170g (Dossier A3 plegado) e impresión física de 3 obras finales (2 retratos y 1 combate).</div>',
+          '        </div>',
+          '      </div>',
+          '    </div>',
+          '    <button class="cta-bar-btn" id="goto-roster-btn">',
+          '      <span>SELECCIONAR LUCHADOR EN EL ROSTER</span>',
+          '      <span>→</span>',
+          '    </button>',
+          '  </div>',
+          '</div>'
+        ].join('');
+
+        document.getElementById('goto-roster-btn').addEventListener('click', function () {
+          switchTab(1);
+        });
+
+        renderMediaSlot('cover-media-slot', ASSET_PATHS.cover, 'KRM-01 Kenji', function (canvas) {
+          drawFighterPortrait(canvas, 0, 'splash');
+        });
+      }
+
+      function renderSection02() {
+        const char = CHARACTERS[state.rosterIndex];
+        const rosterKey = char.id + '_' + state.rosterPose;
+        const assetPath = ASSET_PATHS.roster[rosterKey] || null;
+        const isDone = Boolean(assetPath);
+        const poseLabel = state.rosterPose === 'splash' ? 'RETRATO SPLASH ART' : 'TOMA DE ACCIÓN';
+
+        const cardsHtml = CHARACTERS.map(function (c, idx) {
+          const activeClass = idx === state.rosterIndex ? ' active' : '';
+          return [
+            '<button class="roster-card' + activeClass + '" data-char-idx="' + idx + '">',
+            '  <span class="roster-card-code">' + c.num + ' // ' + c.name + '</span>',
+            '  <span class="roster-card-arch">' + c.shortArch + '</span>',
+            '</button>'
+          ].join('');
+        }).join('');
+
+        viewport.innerHTML = [
+          '<div class="split-50-50">',
+          '  <div class="studio-column border-right">',
+          '    <div class="frame-16-10-unit">',
+          '      <div class="frame-top-bar">',
+          '        <span class="hud-tag">' + char.id + ' // ' + char.name + '</span>',
+          '        <div style="display:flex;gap:5px;">',
+          '          <button class="hud-btn' + (state.rosterPose === 'splash' ? ' active' : '') + '" id="pose-splash-btn">[01 SPLASH ART]</button>',
+          '          <button class="hud-btn' + (state.rosterPose === 'action' ? ' active' : '') + '" id="pose-action-btn">[02 TOMA DE ACCIÓN]</button>',
+          '        </div>',
+          '      </div>',
+          '      <div class="frame-media-16-10 zoomable" id="roster-media-slot" title="Clic para ampliar en pantalla completa"></div>',
+          '      <div class="frame-bottom-bar">',
+          '        <span>FIG. ' + char.num + ' — ' + char.name + ' // ' + poseLabel + '</span>',
+          '        <span class="status-dot ' + (isDone ? 'done' : 'pending') + '"></span>',
+          '      </div>',
+          '    </div>',
+          '  </div>',
+          '  <div class="roster-right">',
+          '    <div>',
+          '      <div class="eyebrow">ROSTER ARCADE // SELECCIÓN DE PERSONAJE <span class="desktop-only">(FLECHAS ← / →)</span></div>',
+          '      <div class="roster-grid">' + cardsHtml + '</div>',
+          '    </div>',
+          '    <div>',
+          '      <div class="fighter-header">',
+          '        <h2 class="fighter-title">' + char.id + ' // ' + char.name + '</h2>',
+          '        <span class="fighter-subtitle">' + char.archetype + '</span>',
+          '      </div>',
+          '      <p class="body-copy">' + char.lore + '</p>',
+          '      <div class="spec-table">',
+          '        <div class="spec-row">',
+          '          <div class="spec-key">ARMA / PROP</div>',
+          '          <div class="spec-val">' + char.weapon + '</div>',
+          '        </div>',
+          '        <div class="spec-row">',
+          '          <div class="spec-key">ESTILISMO</div>',
+          '          <div class="spec-val">' + char.styling + '</div>',
+          '        </div>',
+          '        <div class="spec-row">',
+          '          <div class="spec-key">ESQUEMA DE LUZ</div>',
+          '          <div class="spec-val">' + char.lighting + '</div>',
+          '        </div>',
+          '      </div>',
+          '    </div>',
+          '  </div>',
+          '</div>'
+        ].join('');
+
+        document.querySelectorAll('.roster-card').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.rosterIndex = parseInt(btn.getAttribute('data-char-idx'), 10);
+            SoundEngine.play('select');
+            renderSection02();
+          });
+        });
+
+        document.getElementById('pose-splash-btn').addEventListener('click', function () {
+          state.rosterPose = 'splash';
+          SoundEngine.play('select');
+          renderSection02();
+        });
+
+        document.getElementById('pose-action-btn').addEventListener('click', function () {
+          state.rosterPose = 'action';
+          SoundEngine.play('select');
+          renderSection02();
+        });
+
+        const rosterSlot = document.getElementById('roster-media-slot');
+        renderMediaSlot('roster-media-slot', assetPath, char.name, function (canvas) {
+          drawFighterPortrait(canvas, state.rosterIndex, state.rosterPose);
+        });
+
+        rosterSlot.addEventListener('click', function () {
+          openLightboxFromSlot(rosterSlot, char.id + ' // ' + char.name + ' — ' + poseLabel);
+        });
+      }
+
+      function renderSection03() {
+        const match = MATCHUPS[state.vsIndex];
+        const assetPath = (ASSET_PATHS.vs && ASSET_PATHS.vs[match.id]) || null;
+        const isDone = Boolean(assetPath);
+
+        const buttonsHtml = MATCHUPS.map(function (m, idx) {
+          const activeClass = idx === state.vsIndex ? ' active' : '';
+          return '<button class="vs-match-btn' + activeClass + '" data-vs-idx="' + idx + '">' + m.id + ' // ' + m.title + '</button>';
+        }).join('');
+
+        viewport.innerHTML = [
+          '<div class="split-54-46">',
+          '  <div class="studio-column border-right">',
+          '    <div class="frame-16-10-unit">',
+          '      <div class="frame-top-bar">',
+          '        <span class="hud-tag">' + match.leftTag + '</span>',
+          '        <span class="hud-tag">' + match.rightTag + '</span>',
+          '      </div>',
+          '      <div class="frame-media-16-10 zoomable" id="vs-media-slot" title="Clic para ampliar en pantalla completa"></div>',
+          '      <div class="frame-bottom-bar">',
+          '        <span>ESCENA DE ENFRENTAMIENTO // ' + match.id + ' — ' + match.title + '</span>',
+          '        <span class="status-dot ' + (isDone ? 'done' : 'pending') + '"></span>',
+          '      </div>',
+          '    </div>',
+          '  </div>',
+          '  <div class="vs-right">',
+          '    <div>',
+          '      <div class="eyebrow">COREOGRAFÍA EN PLATÓ // SELECCIÓN DE DUELO <span class="desktop-only">(FLECHAS ↑ / ↓)</span></div>',
+          '      <div class="vs-selector-grid">' + buttonsHtml + '</div>',
+          '    </div>',
+          '    <div>',
+          '      <div class="fighter-header">',
+          '        <h2 class="fighter-title">' + match.title + '</h2>',
+          '        <span class="fighter-subtitle">' + match.id + '</span>',
+          '      </div>',
+          '      <div class="vs-soon-footer">',
+          '        <span>SOON</span>',
+          '        <span class="status-dot ' + (isDone ? 'done' : 'pending') + '"></span>',
+          '      </div>',
+          '    </div>',
+          '  </div>',
+          '</div>'
+        ].join('');
+
+        document.querySelectorAll('.vs-match-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.vsIndex = parseInt(btn.getAttribute('data-vs-idx'), 10);
+            SoundEngine.play('vs');
+            renderSection03();
+          });
+        });
+
+        const vsSlot = document.getElementById('vs-media-slot');
+        renderMediaSlot(
+          'vs-media-slot',
+          assetPath,
+          match.title,
+          function (canvas) {
+            drawVsArenaCanvas(canvas);
+          },
+          assetPath ? '' : '<div class="vs-center-emblem">VS</div>'
+        );
+
+        vsSlot.addEventListener('click', function () {
+          openLightboxFromSlot(vsSlot, 'COMBATE // ' + match.id + ' — ' + match.title);
+        });
+      }
+
+      function renderSection04() {
+        const currentRef = REFERENCES[state.refIndex];
+        const assetPath = ASSET_PATHS.references[currentRef.id] || null;
+
+        function buildList(start, end) {
+          let html = '';
+          for (let i = start; i < end; i++) {
+            const r = REFERENCES[i];
+            const activeClass = i === state.refIndex ? ' active' : '';
+            html += [
+              '<button class="ref-item' + activeClass + '" data-ref-idx="' + i + '">',
+              '  <span class="ref-thumb-16-10" id="ref-thumb-slot-' + i + '"></span>',
+              '  <div class="ref-item-meta">',
+              '    <span class="ref-item-title">' + r.id + ' // ' + r.title + '</span>',
+              '    <span class="ref-item-sub">' + r.subtitle + '</span>',
+              '  </div>',
+              '</button>'
+            ].join('');
+          }
+          return html;
+        }
+
+        viewport.innerHTML = [
+          '<div class="split-42-58">',
+          '  <div class="ref-left border-right">',
+          '    <div>',
+          '      <div class="ref-group-label">ANTECEDENTES ARTÍSTICOS (01–04)</div>',
+          '      <div class="ref-list">' + buildList(0, 4) + '</div>',
+          '    </div>',
+          '    <div>',
+          '      <div class="ref-group-label">REFERENTES ESTÉTICOS Y EDITORIALES (05–08)</div>',
+          '      <div class="ref-list">' + buildList(4, 8) + '</div>',
+          '    </div>',
+          '  </div>',
+          '  <div class="ref-right">',
+          '    <div class="ref-frame-16-10">',
+          '      <div class="frame-top-bar">',
+          '        <span class="hud-tag">REF-' + currentRef.id + ' // ' + currentRef.group + '</span>',
+          '      </div>',
+          '      <div class="frame-media-16-10" id="ref-main-slot"></div>',
+          '    </div>',
+          '    <div>',
+          '      <div class="eyebrow" style="margin-bottom:6px;">' + currentRef.group + ' // ' + currentRef.subtitle + ' <span class="desktop-only">(FLECHAS ↑ / ↓)</span></div>',
+          '      <h2 class="fighter-title" style="margin-bottom:8px;">' + currentRef.id + ' // ' + currentRef.title + '</h2>',
+          '      <p class="body-copy" style="font-size:14.5px;line-height:1.48;">' + currentRef.desc + '</p>',
+          '    </div>',
+          '    <div class="ref-app-box">',
+          '      <div class="ref-app-label">APLICACIÓN EN KROMO</div>',
+          '      <p class="body-copy" style="font-size:13.5px;line-height:1.42;">' + currentRef.app + '</p>',
+          '    </div>',
+          '  </div>',
+          '</div>'
+        ].join('');
+
+        document.querySelectorAll('.ref-item').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.refIndex = parseInt(btn.getAttribute('data-ref-idx'), 10);
+            SoundEngine.play('select');
+            renderSection04();
+            if (isMobileViewport()) {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          });
+        });
+
+        REFERENCES.forEach(function (r, idx) {
+          const thumbSlot = document.getElementById('ref-thumb-slot-' + idx);
+          if (!thumbSlot) return;
+          const thumbSrc = ASSET_PATHS.references[r.id];
+
+          if (thumbSrc) {
+            thumbSlot.innerHTML = '<img src="' + encodeURI(thumbSrc) + '" alt="' + r.title + '" style="width:100%;height:100%;object-fit:cover;display:block;" />';
+            const tImg = thumbSlot.querySelector('img');
+            if (tImg) {
+              tImg.onerror = function () {
+                thumbSlot.innerHTML = '<canvas width="160" height="100" style="width:100%;height:100%;display:block;"></canvas>';
+                drawReferenceIllustration(thumbSlot.querySelector('canvas'), idx, 160, 100);
+              };
+            }
+          } else {
+            thumbSlot.innerHTML = '<canvas width="160" height="100" style="width:100%;height:100%;display:block;"></canvas>';
+            drawReferenceIllustration(thumbSlot.querySelector('canvas'), idx, 160, 100);
+          }
+        });
+
+        renderMediaSlot('ref-main-slot', assetPath, currentRef.title, function (canvas) {
+          drawReferenceIllustration(canvas, state.refIndex, 1600, 1000);
+        });
+      }
+
+      function renderSection05() {
+        let workspaceHtml = '';
+
+        if (state.prodSubTab === 0) {
+          workspaceHtml = [
+            '<div class="grid-2-equal">',
+            '  <div class="prod-col border-right">',
+            '    <div>',
+            '      <div class="eyebrow">DIRECCIÓN DE ARTE // LENGUAJE VISUAL</div>',
+            '      <h2 class="fighter-title" style="margin-bottom:14px;">ASPECTOS ESTÉTICOS</h2>',
+            '      <div class="spec-table">',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">POSES Y CUERPO</div>',
+            '          <div class="spec-val">Posturas exageradas, escorzos agresivos con óptica angular y actitud desafiante inspirada en los retratos de presentación de los videojuegos de lucha.</div>',
+            '        </div>',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">ESTILISMO Y ARMAS</div>',
+            '          <div class="spec-val">Fusión de códigos de moda urbana contemporánea con armas reales o contundentes tratadas como accesorios estéticos sobre un fondo gris neutro.</div>',
+            '        </div>',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">COMBATES VS</div>',
+            '          <div class="spec-val">Composiciones dinámicas en pareja que coreografían el choque físico entre arquetipos, sustituyendo la violencia real por una puesta en escena teatral.</div>',
+            '        </div>',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">TONO EDITORIAL</div>',
+            '          <div class="spec-val">Estética brutalista y limpia inspirada en revistas independientes (032c), utilizando fondo claro mate y tipografía Space Grotesk.</div>',
+            '        </div>',
+            '      </div>',
+            '    </div>',
+            '  </div>',
+            '  <div class="prod-col">',
+            '    <div>',
+            '      <div class="eyebrow">INFRAESTRUCTURA // HARDWARE Y SOFTWARE</div>',
+            '      <h2 class="fighter-title" style="margin-bottom:14px;">ASPECTOS TÉCNICOS</h2>',
+            '      <div class="spec-table">',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">CÁMARAS Y ÓPTICAS</div>',
+            '          <div class="spec-val">Canon EOS R10 (RF 18-150mm) / Sony A6000 (E 16-50mm)</div>',
+            '        </div>',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">ILUMINACIÓN PLATÓ</div>',
+            '          <div class="spec-val">Flashes de estudio Godox DP800IIIV y Godox DPIII-600V + difusores varios (Escuela de Arte de Murcia)</div>',
+            '        </div>',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">ATREZZO Y PROPS</div>',
+            '          <div class="spec-val">Katana, réplicas tácticas, abanico de acero, vestuario urbano Y2K y ciclorama gris neutro</div>',
+            '        </div>',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">SOFTWARE</div>',
+            '          <div class="spec-val">Adobe Lightroom (revelado), Adobe Photoshop (postproducción) y Adobe InDesign (maquetación editorial)</div>',
+            '        </div>',
+            '      </div>',
+            '    </div>',
+            '  </div>',
+            '</div>'
+          ].join('');
+        } else if (state.prodSubTab === 1) {
+          const activePhase = GANTT_PHASES[state.ganttIndex];
+          const rowsHtml = GANTT_PHASES.map(function (p, idx) {
+            const activeClass = idx === state.ganttIndex ? ' active' : '';
+            return [
+              '<div class="gantt-row' + activeClass + '" data-gantt-idx="' + idx + '">',
+              '  <div class="gantt-phase-cell">' + p.code + '</div>',
+              '  <div class="gantt-track-cell">',
+              '    <div class="gantt-month-grid"></div>',
+              '    <div class="gantt-month-grid"></div>',
+              '    <div class="gantt-month-grid"></div>',
+              '    <div class="gantt-month-grid"></div>',
+              '    <div class="gantt-month-grid"></div>',
+              '    <div class="gantt-month-grid" style="border-right:none;"></div>',
+              '    <div class="gantt-bar" style="left:' + p.left + '%;width:' + p.width + '%;"></div>',
+              '  </div>',
+              '</div>'
+            ].join('');
+          }).join('');
+
+          workspaceHtml = [
+            '<div class="gantt-wrapper">',
+            '  <div>',
+            '    <div class="eyebrow">CRONOGRAMA DE EJECUCIÓN // CURSO 2026–2027 (TOCA CADA FASE PARA DETALLE)</div>',
+            '    <div class="gantt-scroll-wrap">',
+            '      <div class="gantt-table">',
+            '        <div class="gantt-header">',
+            '          <div>FASE DEL PROYECTO</div>',
+            '          <div>DIC</div>',
+            '          <div>ENE</div>',
+            '          <div>FEB</div>',
+            '          <div>MAR</div>',
+            '          <div>ABR</div>',
+            '          <div>MAY</div>',
+            '        </div>',
+            rowsHtml,
+            '      </div>',
+            '    </div>',
+            '  </div>',
+            '  <div class="gantt-summary-bar">',
+            '    <div>',
+            '      <div class="ref-app-label">' + activePhase.code + ' // ' + activePhase.period + '</div>',
+            '      <div class="body-copy" style="font-size:14px;">' + activePhase.detail + '</div>',
+            '    </div>',
+            '    <span class="hud-tag" style="flex-shrink:0;">FASE 0' + (state.ganttIndex + 1) + ' / 06</span>',
+            '  </div>',
+            '</div>'
+          ].join('');
+        } else {
+          workspaceHtml = [
+            '<div class="grid-2-equal">',
+            '  <div class="prod-col border-right">',
+            '    <div>',
+            '      <div class="eyebrow">RECURSOS Y COSTES ESTIMADOS // ESCUELA DE ARTE DE MURCIA</div>',
+            '      <h2 class="fighter-title" style="margin-bottom:10px;">VIABILIDAD PRESUPUESTARIA</h2>',
+            '      <div class="budget-table">',
+            '        <div class="budget-row">',
+            '          <span>Cámaras Canon R10 y Sony A6000 (propiedad / préstamo)</span>',
+            '          <strong>1.700 €</strong>',
+            '        </div>',
+            '        <div class="budget-row">',
+            '          <span>Flashes Godox DP800IIIV y DPIII-600V + difusores (plató escuela)</span>',
+            '          <strong>389 € + 319 € + 150 €</strong>',
+            '        </div>',
+            '        <div class="budget-row">',
+            '          <span>Dietas por sesión de fotografía (5–10 € / sesión)</span>',
+            '          <strong>300 €</strong>',
+            '        </div>',
+            '        <div class="budget-row">',
+            '          <span>Desplazamientos (propios y de modelos)</span>',
+            '          <strong>200 € – 300 €</strong>',
+            '        </div>',
+            '        <div class="budget-row">',
+            '          <span>Impresión de la revista (prueba + 5 uds estucado mate)</span>',
+            '          <strong>100 €</strong>',
+            '        </div>',
+            '        <div class="budget-row total">',
+            '          <span>TOTAL VALORADO DE PRODUCCIÓN</span>',
+            '          <span>2.888 € – 3.188 €</span>',
+            '        </div>',
+            '      </div>',
+            '    </div>',
+            '    <p class="body-copy" style="font-size:13.5px;line-height:1.45;color:var(--ink-secondary);">',
+            '      El proyecto es plenamente viable al disponer en propiedad o préstamo del grueso del equipo técnico y contar con el plató y flashes de la Escuela de Arte de Murcia, además de la colaboración no remunerada de los modelos mediante cesión de derechos; el desembolso real asumido se limita a dietas, desplazamientos e impresión del fanzine.',
+            '    </p>',
+            '  </div>',
+            '  <div class="prod-col">',
+            '    <div>',
+            '      <div class="eyebrow">CRÉDITOS Y ESPECIFICACIONES DE EDICIÓN</div>',
+            '      <div class="colophon-seal-wrap" style="margin-bottom:14px;">',
+            '        <div class="colophon-seal-display">',
+            '          <div class="kromo-seal-rotator" id="colophon-seal-slot"></div>',
+            '        </div>',
+            '        <div>',
+            '          <h2 class="fighter-title" style="font-size:23px;">KROMO MAGAZINE EDICIÓN PIN</h2>',
+            '        </div>',
+            '      </div>',
+            '      <div class="spec-table">',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">AUTORÍA Y DIRECCIÓN</div>',
+            '          <div class="spec-val">Moisés Marín Acosta</div>',
+            '        </div>',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">TUTORÍA Y MARCO</div>',
+            '          <div class="spec-val">Claudia Alonso y Ricardo Cana · Proyecto Integrado — Escuela de Arte de Murcia 2026–2027</div>',
+            '        </div>',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">TIPOGRAFÍA</div>',
+            '          <div class="spec-val">Space Grotesk</div>',
+            '        </div>',
+            '        <div class="spec-row">',
+            '          <div class="spec-key">SOPORTE E IMPRESIÓN</div>',
+            '          <div class="spec-val">Papel mate 170 g Dossier A3 plegado · Impreso en Murcia en IDE Pagán — Diciembre 2026</div>',
+            '        </div>',
+            '      </div>',
+            '    </div>',
+            '  </div>',
+            '</div>'
+          ].join('');
+        }
+
+        viewport.innerHTML = [
+          '<div class="prod-container">',
+          '  <div class="sub-nav-bar">',
+          '    <div class="sub-nav-tabs">',
+          '      <button class="sub-tab-btn' + (state.prodSubTab === 0 ? ' active' : '') + '" data-sub="0">01 FICHA TÉCNICA Y ESTÉTICA</button>',
+          '      <button class="sub-tab-btn' + (state.prodSubTab === 1 ? ' active' : '') + '" data-sub="1">02 TEMPORALIZACIÓN (DIC–MAY)</button>',
+          '      <button class="sub-tab-btn' + (state.prodSubTab === 2 ? ' active' : '') + '" data-sub="2">03 VIABILIDAD Y COLOFÓN</button>',
+          '    </div>',
+          '    <span class="brand-sub">MEMORIA DE PRODUCCIÓN // TFG PIN</span>',
+          '  </div>',
+          '  <div class="prod-workspace">' + workspaceHtml + '</div>',
+          '</div>'
+        ].join('');
+
+        document.querySelectorAll('.sub-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.prodSubTab = parseInt(btn.getAttribute('data-sub'), 10);
+            SoundEngine.play('select');
+            renderSection05();
+          });
+        });
+
+        if (state.prodSubTab === 1) {
+          document.querySelectorAll('.gantt-row').forEach(function (row) {
+            row.addEventListener('click', function () {
+              state.ganttIndex = parseInt(row.getAttribute('data-gantt-idx'), 10);
+              SoundEngine.play('select');
+              renderSection05();
+            });
+          });
+        }
+
+        if (state.prodSubTab === 2) {
+          renderAllSeals();
+        }
+      }
+
+      // =========================================================================
+      // 8. NAVIGATION & KEYBOARD CONTROLLER
+      // =========================================================================
+      function renderCurrentTab() {
+        document.querySelectorAll('.nav-btn').forEach(function (btn, idx) {
+          if (idx === state.activeTab) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+
+        if (state.activeTab === 0) renderSection01();
+        else if (state.activeTab === 1) renderSection02();
+        else if (state.activeTab === 2) renderSection03();
+        else if (state.activeTab === 3) renderSection04();
+        else if (state.activeTab === 4) renderSection05();
+      }
+
+      function switchTab(tabIndex) {
+        if (tabIndex < 0 || tabIndex > 4) return;
+        closeLightbox();
+        state.activeTab = tabIndex;
+        if (tabIndex === 2) {
+          SoundEngine.play('vs');
+        } else {
+          SoundEngine.play('tab');
+        }
+        renderCurrentTab();
+        if (isMobileViewport()) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(parseInt(btn.getAttribute('data-tab'), 10));
+        });
+      });
+
+      document.getElementById('brand-home-btn').addEventListener('click', function () {
+        switchTab(0);
+      });
+
+      document.getElementById('sfx-toggle-btn').addEventListener('click', function () {
+        state.sfxEnabled = !state.sfxEnabled;
+        this.textContent = state.sfxEnabled ? 'SFX ON' : 'SFX OFF';
+        this.classList.toggle('active', state.sfxEnabled);
+        if (state.sfxEnabled) {
+          SoundEngine.play('toggleOn');
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+        if (e.key === 'Escape' && lightboxEl.classList.contains('open')) {
+          closeLightbox();
+          return;
+        }
+
+        if (lightboxEl.classList.contains('open')) return;
+
+        if (e.key >= '1' && e.key <= '5') {
+          switchTab(parseInt(e.key, 10) - 1);
+        } else if (e.key === 'ArrowRight') {
+          if (state.activeTab === 1) {
+            state.rosterIndex = (state.rosterIndex + 1) % CHARACTERS.length;
+            SoundEngine.play('select');
+            renderSection02();
+          } else if (state.activeTab === 2) {
+            state.vsIndex = (state.vsIndex + 1) % MATCHUPS.length;
+            SoundEngine.play('vs');
+            renderSection03();
+          }
+        } else if (e.key === 'ArrowLeft') {
+          if (state.activeTab === 1) {
+            state.rosterIndex = (state.rosterIndex - 1 + CHARACTERS.length) % CHARACTERS.length;
+            SoundEngine.play('select');
+            renderSection02();
+          } else if (state.activeTab === 2) {
+            state.vsIndex = (state.vsIndex - 1 + MATCHUPS.length) % MATCHUPS.length;
+            SoundEngine.play('vs');
+            renderSection03();
+          }
+        } else if (e.key === 'ArrowDown') {
+          if (state.activeTab === 2) {
+            e.preventDefault();
+            state.vsIndex = (state.vsIndex + 1) % MATCHUPS.length;
+            SoundEngine.play('vs');
+            renderSection03();
+          } else if (state.activeTab === 3) {
+            e.preventDefault();
+            state.refIndex = (state.refIndex + 1) % REFERENCES.length;
+            SoundEngine.play('select');
+            renderSection04();
+          }
+        } else if (e.key === 'ArrowUp') {
+          if (state.activeTab === 2) {
+            e.preventDefault();
+            state.vsIndex = (state.vsIndex - 1 + MATCHUPS.length) % MATCHUPS.length;
+            SoundEngine.play('vs');
+            renderSection03();
+          } else if (state.activeTab === 3) {
+            e.preventDefault();
+            state.refIndex = (state.refIndex - 1 + REFERENCES.length) % REFERENCES.length;
+            SoundEngine.play('select');
+            renderSection04();
+          }
+        }
+      });
+
+      // Boot application
+      renderAllSeals();
+      renderCurrentTab();
+    })();
+  </script>
+</body>
+</html>
