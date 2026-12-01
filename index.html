@@ -1335,16 +1335,16 @@
       'use strict';
 
       // =========================================================================
-      // 1. STATE & DATA (EDITA AQUÍ TUS RUTAS DE IMÁGENES)
+      // 1. STATE & DATA (RUTAS EXACTAS EN MINÚSCULAS)
       // =========================================================================
       const ASSET_PATHS = {
-        seal: 'recursos/Sello Kromo.png',
-        cover: 'img/KROMO 1.jpg',
+        seal: 'recursos/sello kromo.png',
+        cover: 'img/kromo 1.jpg',
         roster: {
-          'KRM-01_splash': 'img/KROMO 1.jpg',
-          'KRM-01_action': 'img/KROMO 2.jpg',
-          'KRM-02_splash': 'img/KROMO 3.jpg',
-          'KRM-02_action': 'img/KROMO 4.jpg',
+          'KRM-01_splash': 'img/kromo 1.jpg',
+          'KRM-01_action': 'img/kromo 2.jpg',
+          'KRM-02_splash': 'img/kromo 3.jpg',
+          'KRM-02_action': 'img/kromo 4.jpg',
           'KRM-03_splash': null,
           'KRM-03_action': null,
           'KRM-04_splash': null,
@@ -1360,21 +1360,21 @@
           'VS-03': null
         },
         references: {
-          '01': 'referentes/GTA.jpg',
-          '02': 'referentes/Kenneth Anderson.jpg',
-          '03': 'referentes/Marco Bambilla.jpg',
-          '04': 'referentes/NadiaLee.jpg',
-          '05': 'referentes/Tekken.jpg',
-          '06': 'referentes/KillBill.jpg',
-          '07': 'referentes/032C.jpg',
-          '08': 'referentes/Hugo Comte.jpg'
+          '01': 'referentes/gta.jpg',
+          '02': 'referentes/kenneth anderson.jpg',
+          '03': 'referentes/marco bambilla.jpg',
+          '04': 'referentes/nadialee.jpg',
+          '05': 'referentes/tekken.jpg',
+          '06': 'referentes/killbill.jpg',
+          '07': 'referentes/032c.jpg',
+          '08': 'referentes/hugo comte.jpg'
         }
       };
 
       const state = {
         activeTab: 0,
         rosterIndex: 0,
-        rosterPose: 'splash', // 'splash' | 'action'
+        rosterPose: 'splash',
         vsIndex: 0,
         refIndex: 0,
         prodSubTab: 0,
@@ -1589,7 +1589,7 @@
       }
 
       // =========================================================================
-      // 2. COMPLETE WEB AUDIO API ARCADE-EDITORIAL SYNTHESIZER
+      // 2. WEB AUDIO API ARCADE-EDITORIAL SYNTHESIZER
       // =========================================================================
       const SoundEngine = {
         ctx: null,
@@ -1738,52 +1738,15 @@
       });
 
       // =========================================================================
-      // 3. KROMO CIRCULAR SEAL RENDERER (STATIC DISPLAY ONLY)
+      // 3. KROMO CIRCULAR SEAL RENDERER
       // =========================================================================
-      function getDefaultSealSvg() {
-        return [
-          '<svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">',
-          '  <circle cx="60" cy="60" r="56" fill="none" stroke="#141414" stroke-width="4.5"/>',
-          '  <circle cx="60" cy="60" r="33" fill="none" stroke="#141414" stroke-width="2.5"/>',
-          '  <defs>',
-          '    <path id="kromoRingPath" d="M 60,60 m -43,0 a 43,43 0 1,1 86,0 a 43,43 0 1,1 -86,0"/>',
-          '  </defs>',
-          '  <text fill="#141414" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13.5" letter-spacing="2.4">',
-          '    <textPath href="#kromoRingPath" startOffset="3%">• KROMO • KROMO</textPath>',
-          '  </text>',
-          '  <line x1="60" y1="4" x2="60" y2="13" stroke="#141414" stroke-width="2.5"/>',
-          '  <line x1="60" y1="107" x2="60" y2="116" stroke="#141414" stroke-width="2.5"/>',
-          '  <g transform="translate(60,60) rotate(-14)">',
-          '    <text x="0" y="12" text-anchor="middle" fill="#141414" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="36">K</text>',
-          '  </g>',
-          '</svg>'
-        ].join('');
-      }
-
       function renderAllSeals() {
         const headerSlot = document.getElementById('header-seal-slot');
         const colophonSlot = document.getElementById('colophon-seal-slot');
         const content = '<img src="' + encodeURI(ASSET_PATHS.seal) + '" alt="Logo KROMO" style="width:100%;height:100%;object-fit:contain;border-radius:50%!important;" />';
 
-        if (headerSlot) {
-          headerSlot.innerHTML = content;
-          const hImg = headerSlot.querySelector('img');
-          if (hImg) {
-            hImg.onerror = function () {
-              headerSlot.innerHTML = getDefaultSealSvg();
-            };
-          }
-        }
-
-        if (colophonSlot) {
-          colophonSlot.innerHTML = content;
-          const cImg = colophonSlot.querySelector('img');
-          if (cImg) {
-            cImg.onerror = function () {
-              colophonSlot.innerHTML = getDefaultSealSvg();
-            };
-          }
-        }
+        if (headerSlot) headerSlot.innerHTML = content;
+        if (colophonSlot) colophonSlot.innerHTML = content;
       }
 
       // =========================================================================
@@ -1837,7 +1800,7 @@
       });
 
       // =========================================================================
-      // 5. MEDIA SLOT RENDERER FOR 16:10 FRAMES
+      // 5. MEDIA SLOT RENDERER & PLACEHOLDERS (ONLY "?" FOR LOCKED SLOTS)
       // =========================================================================
       function renderMediaSlot(containerId, assetPath, altText, fallbackDrawFn, extraOverlayHtml) {
         const container = document.getElementById(containerId);
@@ -1845,22 +1808,12 @@
 
         if (assetPath) {
           container.innerHTML = '<img src="' + encodeURI(assetPath) + '" alt="' + altText + '" />' + (extraOverlayHtml || '');
-          const imgEl = container.querySelector('img');
-          if (imgEl) {
-            imgEl.onerror = function () {
-              container.innerHTML = '<canvas></canvas>' + (extraOverlayHtml || '');
-              fallbackDrawFn(container.querySelector('canvas'));
-            };
-          }
         } else {
           container.innerHTML = '<canvas></canvas>' + (extraOverlayHtml || '');
-          fallbackDrawFn(container.querySelector('canvas'));
+          if (fallbackDrawFn) fallbackDrawFn(container.querySelector('canvas'));
         }
       }
 
-      // =========================================================================
-      // 6. PROCEDURAL HTML5 CANVAS RENDERER (EXACT 16:10 — 1600x1000)
-      // =========================================================================
       function drawStudioBackdrop(ctx, w, h) {
         const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
         grad.addColorStop(0, '#9A9EA1');
@@ -1887,259 +1840,14 @@
         ctx.restore();
       }
 
-      function drawFighterPortrait(canvas, charIdx, pose) {
+      function drawPendingFighterCanvas(canvas) {
         const w = 1600;
         const h = 1000;
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext('2d');
         drawStudioBackdrop(ctx, w, h);
-
-        if (charIdx >= 2) {
-          drawQuestionMark(ctx, w * 0.5, h * 0.51, 380);
-          return;
-        }
-
-        const cx = w * 0.52;
-        const isAction = pose === 'action';
-        const lean = isAction ? (charIdx % 2 === 0 ? -45 : 45) : 0;
-
-        ctx.save();
-        ctx.translate(cx + lean, h);
-        const s = 1.92;
-        ctx.scale(s, s);
-
-        if (charIdx === 0) {
-          // KENJI
-          ctx.save();
-          ctx.translate(0, -305);
-          ctx.rotate(isAction ? -0.22 : -0.03);
-          ctx.fillStyle = '#1B1D24';
-          ctx.fillRect(-260, -11, 135, 22);
-          ctx.strokeStyle = '#D8C99B';
-          ctx.lineWidth = 2.5;
-          for (let x = -248; x < -132; x += 18) {
-            ctx.beginPath();
-            ctx.moveTo(x, -10);
-            ctx.lineTo(x + 9, 10);
-            ctx.moveTo(x + 9, -10);
-            ctx.lineTo(x, 10);
-            ctx.stroke();
-          }
-          ctx.fillStyle = '#3B352D';
-          ctx.fillRect(-125, -24, 11, 48);
-          ctx.fillStyle = '#C9A84E';
-          ctx.fillRect(-114, -10, 15, 20);
-          const bladeGrad = ctx.createLinearGradient(0, -10, 0, 10);
-          bladeGrad.addColorStop(0, '#F5F7FA');
-          bladeGrad.addColorStop(0.55, '#B6BCC2');
-          bladeGrad.addColorStop(1, '#757B80');
-          ctx.fillStyle = bladeGrad;
-          ctx.beginPath();
-          ctx.moveTo(-99, -10);
-          ctx.lineTo(255, -6);
-          ctx.lineTo(278, 8);
-          ctx.lineTo(-99, 10);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = '#141414';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.restore();
-
-          const jktGrad = ctx.createLinearGradient(-180, -300, 180, 0);
-          jktGrad.addColorStop(0, '#E7C14C');
-          jktGrad.addColorStop(0.5, '#D1A431');
-          jktGrad.addColorStop(1, '#9E781E');
-          ctx.fillStyle = jktGrad;
-          ctx.beginPath();
-          ctx.moveTo(-195, 0);
-          ctx.lineTo(-165, -240);
-          ctx.quadraticCurveTo(-110, -300, -42, -305);
-          ctx.lineTo(42, -305);
-          ctx.quadraticCurveTo(125, -295, 165, -225);
-          ctx.lineTo(185, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = '#141414';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#1D1B1B';
-          ctx.beginPath();
-          ctx.moveTo(-48, 0);
-          ctx.lineTo(-36, -285);
-          ctx.lineTo(36, -285);
-          ctx.lineTo(48, 0);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.strokeStyle = '#141414';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(-42, -305);
-          ctx.lineTo(-56, 0);
-          ctx.moveTo(42, -305);
-          ctx.lineTo(56, 0);
-          ctx.stroke();
-
-          ctx.fillStyle = jktGrad;
-          ctx.beginPath();
-          ctx.moveTo(-195, -80);
-          ctx.lineTo(-222, -285);
-          ctx.lineTo(-142, -285);
-          ctx.lineTo(-112, -135);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#D9A78C';
-          ctx.fillRect(-216, -318, 74, 38);
-          ctx.strokeRect(-216, -318, 74, 38);
-          ctx.fillStyle = '#4A4D50';
-          ctx.fillRect(-190, -326, 18, 8);
-
-          ctx.fillStyle = '#C99377';
-          ctx.fillRect(-26, -340, 52, 48);
-          ctx.fillStyle = '#DFB096';
-          ctx.beginPath();
-          ctx.ellipse(8, -392, 56, 68, 0.06, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#141414';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#191716';
-          ctx.beginPath();
-          ctx.arc(6, -415, 64, Math.PI * 0.95, Math.PI * 2.08);
-          ctx.lineTo(66, -392);
-          ctx.lineTo(32, -425);
-          ctx.lineTo(0, -408);
-          ctx.lineTo(-32, -430);
-          ctx.lineTo(-56, -388);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = '#141414';
-          ctx.fillRect(-26, -386, 20, 5);
-          ctx.fillRect(18, -386, 20, 5);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(-23, -378, 14, 6);
-          ctx.fillRect(21, -378, 14, 6);
-          ctx.fillStyle = '#141414';
-          ctx.beginPath();
-          ctx.arc(-16, -375, 3, 0, Math.PI * 2);
-          ctx.arc(28, -375, 3, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.save();
-          ctx.translate(8, -406);
-          ctx.rotate(0.08);
-          ctx.fillStyle = '#E4E7EB';
-          ctx.strokeStyle = '#141414';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(-60, -15);
-          ctx.lineTo(60, -15);
-          ctx.lineTo(55, 13);
-          ctx.lineTo(10, 13);
-          ctx.lineTo(0, 4);
-          ctx.lineTo(-10, 13);
-          ctx.lineTo(-55, 13);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#17191B';
-          ctx.fillRect(-51, -9, 41, 16);
-          ctx.fillRect(10, -9, 41, 16);
-          ctx.restore();
-        } else if (charIdx === 1) {
-          // VIPER
-          ctx.fillStyle = '#1B1C1E';
-          ctx.beginPath();
-          ctx.moveTo(-200, 0);
-          ctx.lineTo(-165, -280);
-          ctx.lineTo(165, -280);
-          ctx.lineTo(200, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = '#141414';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          ctx.fillStyle = '#564132';
-          ctx.beginPath();
-          ctx.ellipse(0, -390, 84, 92, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#2B1E16';
-          ctx.lineWidth = 3.5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#D8A98E';
-          ctx.beginPath();
-          ctx.ellipse(6, -390, 46, 58, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#473427';
-          ctx.beginPath();
-          ctx.moveTo(-56, -445);
-          ctx.quadraticCurveTo(8, -390, -15, -335);
-          ctx.lineTo(-60, -352);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = '#141414';
-          ctx.fillRect(14, -390, 20, 5);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(16, -380, 15, 6);
-          ctx.fillStyle = '#141414';
-          ctx.beginPath();
-          ctx.arc(23, -377, 3, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillRect(-8, -352, 28, 3);
-
-          ctx.strokeStyle = '#D8B24C';
-          ctx.lineWidth = 3.5;
-          ctx.beginPath();
-          ctx.arc(0, -280, 36, 0.2, Math.PI - 0.2);
-          ctx.stroke();
-
-          ctx.save();
-          if (isAction) {
-            ctx.translate(32, -195);
-            ctx.fillStyle = '#242629';
-            ctx.strokeStyle = '#141414';
-            ctx.lineWidth = 3;
-            ctx.fillRect(-45, -30, 120, 54);
-            ctx.strokeRect(-45, -30, 120, 54);
-            ctx.fillStyle = '#0F1012';
-            ctx.beginPath();
-            ctx.arc(48, -4, 17, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = '#8F9396';
-            ctx.stroke();
-          } else {
-            ctx.translate(-98, -225);
-            ctx.fillStyle = '#202225';
-            ctx.strokeStyle = '#141414';
-            ctx.lineWidth = 2.5;
-            ctx.fillRect(-20, -195, 40, 295);
-            ctx.strokeRect(-20, -195, 40, 295);
-            ctx.fillStyle = '#2F3237';
-            ctx.fillRect(-62, -45, 42, 85);
-            ctx.strokeRect(-62, -45, 42, 85);
-            ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(0, -205);
-            ctx.bezierCurveTo(-15, -230, 18, -250, -5, -275);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
-
-        ctx.restore();
+        drawQuestionMark(ctx, w * 0.5, h * 0.51, 380);
       }
 
       function drawVsArenaCanvas(canvas) {
@@ -2161,185 +1869,8 @@
         drawQuestionMark(ctx, w * 0.75, h * 0.51, 310);
       }
 
-      function drawReferenceIllustration(canvas, idx, w, h) {
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-
-        if (idx === 0) {
-          ctx.fillStyle = '#8FA7B5';
-          ctx.fillRect(0, 0, w, h * 0.55);
-          ctx.fillStyle = '#5B6268';
-          ctx.beginPath();
-          ctx.moveTo(0, h * 0.45);
-          ctx.quadraticCurveTo(w * 0.45, h * 0.52, w, h * 0.85);
-          ctx.lineTo(w, h);
-          ctx.lineTo(0, h);
-          ctx.closePath();
-          ctx.fill();
-          ctx.strokeStyle = '#9EA4A8';
-          ctx.lineWidth = Math.max(2, w * 0.012);
-          ctx.beginPath();
-          ctx.moveTo(0, h * 0.44);
-          ctx.quadraticCurveTo(w * 0.46, h * 0.51, w * 0.72, h);
-          ctx.stroke();
-          ctx.strokeStyle = '#C7CDD1';
-          ctx.lineWidth = Math.max(2, w * 0.015);
-          ctx.beginPath();
-          ctx.arc(w * 0.25, h * 0.34, h * 0.18, 0.2, Math.PI * 1.3);
-          ctx.stroke();
-          ctx.fillStyle = '#D7CFC4';
-          ctx.fillRect(w * 0.64, h * 0.48, w * 0.07, h * 0.18);
-          ctx.fillStyle = '#C97B7B';
-          ctx.fillRect(w * 0.645, h * 0.66, w * 0.06, h * 0.16);
-        } else if (idx === 1) {
-          ctx.fillStyle = '#DCDEDF';
-          ctx.fillRect(0, 0, w, h * 0.76);
-          ctx.fillStyle = '#B8BCBF';
-          ctx.fillRect(0, h * 0.76, w, h * 0.24);
-          ctx.fillStyle = '#F2F3F4';
-          ctx.strokeStyle = '#6E7275';
-          ctx.lineWidth = Math.max(1.5, w * 0.002);
-          ctx.fillRect(w * 0.58, h * 0.72, w * 0.24, h * 0.12);
-          ctx.strokeRect(w * 0.58, h * 0.72, w * 0.24, h * 0.12);
-          ctx.fillStyle = '#18181A';
-          ctx.fillRect(w * 0.65, h * 0.16, w * 0.10, h * 0.34);
-          ctx.fillStyle = '#D6B8A6';
-          ctx.fillRect(w * 0.67, h * 0.50, w * 0.02, h * 0.22);
-          ctx.fillRect(w * 0.71, h * 0.50, w * 0.02, h * 0.22);
-          ctx.fillStyle = '#9EA1A3';
-          ctx.fillRect(w * 0.24, h * 0.28, w * 0.12, h * 0.46);
-          ctx.strokeStyle = '#18181A';
-          ctx.lineWidth = Math.max(2, w * 0.003);
-          ctx.beginPath();
-          ctx.arc(w * 0.31, h * 0.73, h * 0.13, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (idx === 2) {
-          const rad = ctx.createRadialGradient(w * 0.5, h * 0.42, 4, w * 0.5, h * 0.42, w * 0.55);
-          rad.addColorStop(0, '#E8F3FA');
-          rad.addColorStop(0.35, '#4A89B8');
-          rad.addColorStop(0.7, '#2A5934');
-          rad.addColorStop(1, '#1B2D1E');
-          ctx.fillStyle = rad;
-          ctx.fillRect(0, 0, w, h);
-          ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-          ctx.lineWidth = Math.max(1.5, w * 0.002);
-          for (let r = w * 0.04; r < w * 0.45; r += w * 0.045) {
-            ctx.beginPath();
-            ctx.arc(w * 0.5, h * 0.42, r, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-          ctx.fillStyle = '#141414';
-          ctx.beginPath();
-          ctx.arc(w * 0.5, h * 0.44, h * 0.11, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (idx === 3) {
-          ctx.fillStyle = '#C9A882';
-          ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = '#5C3D2B';
-          ctx.beginPath();
-          ctx.moveTo(w * 0.28, h);
-          ctx.lineTo(w * 0.34, h * 0.44);
-          ctx.lineTo(w * 0.66, h * 0.44);
-          ctx.lineTo(w * 0.72, h);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#6E1E24';
-          ctx.fillRect(w * 0.44, h * 0.42, w * 0.12, h * 0.58);
-          ctx.fillStyle = '#EFE6D5';
-          ctx.beginPath();
-          ctx.ellipse(w * 0.5, h * 0.28, w * 0.13, h * 0.21, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#DFB69B';
-          ctx.beginPath();
-          ctx.ellipse(w * 0.5, h * 0.31, w * 0.065, h * 0.12, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (idx === 4) {
-          ctx.fillStyle = '#1E2128';
-          ctx.fillRect(0, 0, w, h);
-          const glow = ctx.createRadialGradient(w * 0.3, h * 0.5, 5, w * 0.3, h * 0.5, w * 0.4);
-          glow.addColorStop(0, 'rgba(235, 86, 56, 0.85)');
-          glow.addColorStop(1, 'rgba(30, 33, 40, 0)');
-          ctx.fillStyle = glow;
-          ctx.fillRect(0, 0, w, h);
-          ctx.fillStyle = '#111216';
-          ctx.fillRect(w * 0.14, h * 0.12, w * 0.14, h * 0.88);
-          ctx.fillRect(w * 0.25, h * 0.28, w * 0.16, h * 0.72);
-          ctx.fillStyle = '#F2F2F2';
-          ctx.font = '700 ' + Math.max(9, Math.floor(h * 0.15)) + 'px Space Grotesk, sans-serif';
-          ctx.fillText('TEKKEN', w * 0.46, h * 0.56);
-          ctx.fillStyle = '#D9383A';
-          ctx.fillText('8', w * 0.84, h * 0.56);
-        } else if (idx === 5) {
-          ctx.fillStyle = '#E5B822';
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(w * 0.48, 0);
-          ctx.lineTo(w * 0.56, h);
-          ctx.lineTo(0, h);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = '#132454';
-          ctx.beginPath();
-          ctx.moveTo(w * 0.48, 0);
-          ctx.lineTo(w, 0);
-          ctx.lineTo(w, h);
-          ctx.lineTo(w * 0.56, h);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.strokeStyle = '#FFFFFF';
-          ctx.lineWidth = Math.max(2, w * 0.012);
-          ctx.beginPath();
-          ctx.moveTo(w * 0.48, 0);
-          ctx.lineTo(w * 0.56, h);
-          ctx.stroke();
-
-          ctx.strokeStyle = '#38BDF8';
-          ctx.lineWidth = Math.max(2, w * 0.004);
-          ctx.beginPath();
-          ctx.arc(w * 0.78, h * 0.45, h * 0.34, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (idx === 6) {
-          ctx.fillStyle = '#E6E4DF';
-          ctx.fillRect(0, 0, w * 0.5, h);
-          ctx.fillStyle = '#1E2542';
-          ctx.fillRect(w * 0.5, 0, w * 0.5, h);
-          ctx.fillStyle = '#6B4836';
-          ctx.fillRect(w * 0.14, h * 0.12, w * 0.22, h * 0.88);
-          ctx.fillStyle = '#D7E3F5';
-          ctx.fillRect(w * 0.56, h * 0.08, w * 0.38, h * 0.84);
-          ctx.fillStyle = '#C43B2B';
-          ctx.font = '700 ' + Math.max(12, Math.floor(h * 0.32)) + 'px Space Grotesk, sans-serif';
-          ctx.fillText('032c', w * 0.05, h * 0.62);
-          ctx.fillStyle = '#E08C7E';
-          ctx.font = '700 ' + Math.max(10, Math.floor(h * 0.22)) + 'px Space Grotesk, sans-serif';
-          ctx.fillText('032c', w * 0.60, h * 0.55);
-        } else if (idx === 7) {
-          ctx.fillStyle = '#4A637D';
-          ctx.fillRect(0, 0, w * 0.48, h);
-          ctx.fillStyle = '#B8B6BA';
-          ctx.fillRect(w * 0.48, 0, w * 0.52, h);
-          ctx.fillStyle = '#3B2820';
-          ctx.beginPath();
-          ctx.arc(w * 0.22, h * 0.32, h * 0.14, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#75787D';
-          ctx.fillRect(w * 0.10, h * 0.46, w * 0.28, h * 0.54);
-          ctx.fillStyle = '#DFB69D';
-          ctx.beginPath();
-          ctx.arc(w * 0.74, h * 0.34, h * 0.15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#EFE3B8';
-          ctx.fillRect(w * 0.64, h * 0.16, w * 0.20, h * 0.22);
-          ctx.fillStyle = '#E5B822';
-          ctx.fillRect(w * 0.60, h * 0.52, w * 0.28, h * 0.48);
-        }
-      }
-
       // =========================================================================
-      // 7. VIEW RENDERERS (STRICT 16:10 FRAMING)
+      // 6. VIEW RENDERERS (STRICT 16:10 FRAMING)
       // =========================================================================
       const viewport = document.getElementById('main-viewport');
 
@@ -2394,9 +1925,7 @@
           switchTab(1);
         });
 
-        renderMediaSlot('cover-media-slot', ASSET_PATHS.cover, 'KRM-01 Kenji', function (canvas) {
-          drawFighterPortrait(canvas, 0, 'splash');
-        });
+        renderMediaSlot('cover-media-slot', ASSET_PATHS.cover, 'KRM-01 Kenji', drawPendingFighterCanvas);
       }
 
       function renderSection02() {
@@ -2485,9 +2014,7 @@
         });
 
         const rosterSlot = document.getElementById('roster-media-slot');
-        renderMediaSlot('roster-media-slot', assetPath, char.name, function (canvas) {
-          drawFighterPortrait(canvas, state.rosterIndex, state.rosterPose);
-        });
+        renderMediaSlot('roster-media-slot', assetPath, char.name, drawPendingFighterCanvas);
 
         rosterSlot.addEventListener('click', function () {
           openLightboxFromSlot(rosterSlot, char.id + ' // ' + char.name + ' — ' + poseLabel);
@@ -2551,9 +2078,7 @@
           'vs-media-slot',
           assetPath,
           match.title,
-          function (canvas) {
-            drawVsArenaCanvas(canvas);
-          },
+          drawVsArenaCanvas,
           assetPath ? '' : '<div class="vs-center-emblem">VS</div>'
         );
 
@@ -2631,25 +2156,12 @@
           const thumbSlot = document.getElementById('ref-thumb-slot-' + idx);
           if (!thumbSlot) return;
           const thumbSrc = ASSET_PATHS.references[r.id];
-
           if (thumbSrc) {
             thumbSlot.innerHTML = '<img src="' + encodeURI(thumbSrc) + '" alt="' + r.title + '" style="width:100%;height:100%;object-fit:cover;display:block;" />';
-            const tImg = thumbSlot.querySelector('img');
-            if (tImg) {
-              tImg.onerror = function () {
-                thumbSlot.innerHTML = '<canvas width="160" height="100" style="width:100%;height:100%;display:block;"></canvas>';
-                drawReferenceIllustration(thumbSlot.querySelector('canvas'), idx, 160, 100);
-              };
-            }
-          } else {
-            thumbSlot.innerHTML = '<canvas width="160" height="100" style="width:100%;height:100%;display:block;"></canvas>';
-            drawReferenceIllustration(thumbSlot.querySelector('canvas'), idx, 160, 100);
           }
         });
 
-        renderMediaSlot('ref-main-slot', assetPath, currentRef.title, function (canvas) {
-          drawReferenceIllustration(canvas, state.refIndex, 1600, 1000);
-        });
+        renderMediaSlot('ref-main-slot', assetPath, currentRef.title, null);
       }
 
       function renderSection05() {
@@ -2867,7 +2379,7 @@
       }
 
       // =========================================================================
-      // 8. NAVIGATION & KEYBOARD CONTROLLER
+      // 7. NAVIGATION & KEYBOARD CONTROLLER
       // =========================================================================
       function renderCurrentTab() {
         document.querySelectorAll('.nav-btn').forEach(function (btn, idx) {
