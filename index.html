@@ -162,10 +162,11 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .sfx-btn {
+    .sfx-btn,
+    .lang-btn {
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
@@ -178,11 +179,13 @@
       transition: background-color 0.12s ease, color 0.12s ease;
     }
 
-    .sfx-btn:hover {
+    .sfx-btn:hover,
+    .lang-btn:hover {
       background: var(--bg-paper-muted);
     }
 
-    .sfx-btn.active {
+    .sfx-btn.active,
+    .lang-btn.active {
       background: var(--ink);
       color: var(--bg-paper);
     }
@@ -471,7 +474,7 @@
       border-bottom: var(--border);
       padding: 11px 0;
       display: grid;
-      grid-template-columns: 165px 1fr;
+      grid-template-columns: 175px 1fr;
       gap: 16px;
       align-items: baseline;
     }
@@ -1050,7 +1053,8 @@
         gap: 8px;
       }
 
-      .sfx-btn {
+      .sfx-btn,
+      .lang-btn {
         padding: 7px 10px;
         font-size: 10.5px;
       }
@@ -1329,18 +1333,19 @@
   <header id="top-header">
     <div class="brand-group" id="brand-home-btn" title="Volver a 01 PROYECTO">
       <span class="brand-title">KROMO</span>
-      <span class="brand-sub">DOSSIER PIN // 2026-2027</span>
+      <span class="brand-sub" id="brand-sub-text">DOSSIER PIN // 2026-2027</span>
     </div>
 
-    <nav class="main-nav" aria-label="Secciones principales">
-      <button class="nav-btn active" data-tab="0">01 PROYECTO</button>
-      <button class="nav-btn" data-tab="1">02 ROSTER (06)</button>
-      <button class="nav-btn" data-tab="2">03 COMBATES VS</button>
-      <button class="nav-btn" data-tab="3">04 REFERENTES</button>
-      <button class="nav-btn" data-tab="4">05 PRODUCCIÓN</button>
+    <nav class="main-nav" aria-label="Secciones principales" id="main-nav-bar">
+      <button class="nav-btn active" data-tab="0" id="nav-btn-0">01 PROYECTO</button>
+      <button class="nav-btn" data-tab="1" id="nav-btn-1">02 ROSTER (06)</button>
+      <button class="nav-btn" data-tab="2" id="nav-btn-2">03 COMBATES VS</button>
+      <button class="nav-btn" data-tab="3" id="nav-btn-3">04 REFERENTES</button>
+      <button class="nav-btn" data-tab="4" id="nav-btn-4">05 PRODUCCIÓN</button>
     </nav>
 
     <div class="header-actions">
+      <button class="lang-btn" id="lang-toggle-btn" title="Switch language ES / EN">ES / EN</button>
       <button class="sfx-btn" id="sfx-toggle-btn">SFX OFF</button>
       <div class="seal-wrapper">
         <div class="kromo-seal-display">
@@ -1355,10 +1360,10 @@
 
   <!-- FIXED BOTTOM FOOTER (40px on desktop / stacked on mobile) -->
   <footer id="bottom-footer">
-    <div>AUTORÍA: MOISÉS MARÍN ACOSTA · TUTORÍA: CLAUDIA ALONSO Y RICARDO CANA</div>
-    <div>ESCUELA DE ARTE DE MURCIA</div>
-    <div class="desktop-only">TECLAS [1–5] NAVEGACIÓN RÁPIDA</div>
-    <div class="mobile-only">TOCA UNA FOTO EN ROSTER / VS PARA AMPLIAR</div>
+    <div id="footer-credits">AUTORÍA: MOISÉS MARÍN ACOSTA · TUTORÍA: CLAUDIA ALONSO Y RICARDO CANA</div>
+    <div id="footer-school">ESCUELA DE ARTE DE MURCIA</div>
+    <div class="desktop-only" id="footer-keys-desktop">TECLAS [1–5] NAVEGACIÓN RÁPIDA</div>
+    <div class="mobile-only" id="footer-keys-mobile">TOCA UNA FOTO EN ROSTER / VS PARA AMPLIAR</div>
   </footer>
 
   <script>
@@ -1403,6 +1408,7 @@
       };
 
       const state = {
+        lang: 'es',
         activeTab: 0,
         rosterIndex: 0,
         rosterPose: 'splash',
@@ -1413,68 +1419,343 @@
         sfxEnabled: false
       };
 
-      const CHARACTERS = [
-        {
-          id: 'KRM-01',
-          num: '01',
-          name: 'UNNAMED',
-          shortArch: 'Katana & Streetwear Amarillo',
-          archetype: 'SLOT BLOQUEADO // EN DESARROLLO',
-          lore: 'Expediente abierto para la fase de casting y estilismo. Su postura, presencia escénica y relación con el objeto/arma se definirán durante las pruebas de plató antes de pasar a captura definitiva.',
-          weapon: 'Katana de acero templado con empuñadura trenzada',
-          styling: 'Por definir según casting y códigos del roster'
+      const I18N = {
+        es: {
+          docTitle: 'KROMO — Dossier Interactivo PIN',
+          brandHomeTitle: 'Volver a 01 PROYECTO',
+          brandSub: 'DOSSIER PIN // 2026-2027',
+          navAria: 'Secciones principales',
+          nav: ['01 PROYECTO', '02 ROSTER (06)', '03 COMBATES VS', '04 REFERENTES', '05 PRODUCCIÓN'],
+          langBtnTitle: 'Cambiar idioma ES / EN',
+          sfxOn: 'SFX ON',
+          sfxOff: 'SFX OFF',
+          sealAlt: 'Logo KROMO',
+          lightboxDefault: 'KROMO // VISTA COMPLETA',
+          lightboxClose: '[× CERRAR]',
+          footerCredits: 'AUTORÍA: MOISÉS MARÍN ACOSTA · TUTORÍA: CLAUDIA ALONSO Y RICARDO CANA',
+          footerSchool: 'ESCUELA DE ARTE DE MURCIA',
+          footerKeysDesktop: 'TECLAS [1–5] NAVEGACIÓN RÁPIDA',
+          footerKeysMobile: 'TOCA UNA FOTO EN ROSTER / VS PARA AMPLIAR',
+          sec01: {
+            figBottom: 'FIG. 01 — ARQUETIPO DE ESTUDIO // RETRATO SPLASH ART',
+            eyebrow: 'NATURALEZA: PERSONAL DE AUTOR · ÁREA: FOTOGRAFÍA Y DISEÑO EDITORIAL',
+            h1: 'ESTETIZACIÓN DE LA VIOLENCIA Y ARQUETIPOS DE VIDEOJUEGOS',
+            body: 'Este proyecto investiga la estetización de la violencia y la construcción de la identidad contemporánea a través de los códigos visuales de los videojuegos de lucha arcade. Mediante un roster de seis personajes arquetípicos con retratos de presentación tipo <em>splash art</em> y escenas de combate, se analiza cómo el consumo masivo de cine de acción y videojuegos ha anestesiado nuestro pudor ante la violencia. Al trasladar el armamento y el enfrentamiento físico a un entorno de estudio pulcro y estilizado, las armas dejan de percibirse como instrumentos de daño para convertirse en accesorios estéticos.',
+            row1Key: '06 PERSONAJES',
+            row1Val: '10–12 fotografías individuales (2 por luchador: retrato de presentación tipo <em>splash art</em> y toma de acción).',
+            row2Key: '03–05 COMBATES VS',
+            row2Val: 'Escenas de enfrentamiento e interacción coreografiada entre personajes en plató.',
+            row3Key: 'FANZINE 20 PÁGS + 3 OBRAS',
+            row3Val: 'Maquetación editorial en papel estucado mate 170g (Dossier A3 plegado) e impresión física de 3 obras finales (2 retratos y 1 combate).',
+            cta: 'SELECCIONAR LUCHADOR EN EL ROSTER'
+          },
+          sec02: {
+            poseSplashBtn: '[01 SPLASH ART]',
+            poseActionBtn: '[02 TOMA DE ACCIÓN]',
+            poseSplashLabel: 'RETRATO SPLASH ART',
+            poseActionLabel: 'TOMA DE ACCIÓN',
+            zoomTitle: 'Clic para ampliar en pantalla completa',
+            figPrefix: 'FIG.',
+            eyebrow: 'ROSTER ARCADE // SELECCIÓN DE PERSONAJE',
+            keysHint: '(FLECHAS ← / →)',
+            weaponKey: 'ARMA / PROP',
+            stylingKey: 'ESTILISMO'
+          },
+          sec03: {
+            zoomTitle: 'Clic para ampliar en pantalla completa',
+            figPrefix: 'ESCENA DE ENFRENTAMIENTO //',
+            eyebrow: 'COREOGRAFÍA EN PLATÓ // SELECCIÓN DE DUELO',
+            keysHint: '(FLECHAS ↑ / ↓)',
+            soon: 'SOON',
+            lightboxPrefix: 'COMBATE //'
+          },
+          sec04: {
+            group1: 'ANTECEDENTES ARTÍSTICOS (01–04)',
+            group2: 'REFERENTES ESTÉTICOS Y EDITORIALES (05–08)',
+            keysHint: '(FLECHAS ↑ / ↓)',
+            appLabel: 'APLICACIÓN EN KROMO'
+          },
+          sec05: {
+            tabs: [
+              '01 FICHA TÉCNICA Y ESTÉTICA',
+              '02 TEMPORALIZACIÓN (DIC–MAY)',
+              '03 VIABILIDAD Y COLOFÓN'
+            ],
+            memSub: 'MEMORIA DE PRODUCCIÓN // PIN',
+            estEyebrow: 'DIRECCIÓN DE ARTE // LENGUAJE VISUAL',
+            estTitle: 'ASPECTOS ESTÉTICOS',
+            estRows: [
+              { key: 'POSES Y CUERPO', val: 'Posturas exageradas, escorzos agresivos con óptica angular y actitud desafiante inspirada en los retratos de presentación de los videojuegos de lucha.' },
+              { key: 'ESTILISMO Y ARMAS', val: 'Fusión de códigos de moda urbana contemporánea con armas reales o contundentes tratadas como accesorios estéticos sobre un fondo gris neutro.' },
+              { key: 'COMBATES VS', val: 'Composiciones dinámicas en pareja que coreografían el choque físico entre arquetipos, sustituyendo la violencia real por una puesta en escena teatral.' },
+              { key: 'TONO EDITORIAL', val: 'Estética brutalista y limpia inspirada en revistas independientes (032c), utilizando fondo claro mate y tipografía Space Grotesk.' }
+            ],
+            tecEyebrow: 'INFRAESTRUCTURA // HARDWARE Y SOFTWARE',
+            tecTitle: 'ASPECTOS TÉCNICOS',
+            tecRows: [
+              { key: 'CÁMARAS Y ÓPTICAS', val: 'Canon EOS R10 (RF 18-150mm) / Sony A6000 (E 16-50mm)' },
+              { key: 'ILUMINACIÓN PLATÓ', val: 'Flashes de estudio Godox DP800IIIV y Godox DPIII-600V + difusores varios (Escuela de Arte de Murcia)' },
+              { key: 'ATREZZO Y PROPS', val: 'Katana, réplicas tácticas, abanico de acero, vestuario urbano Y2K y ciclorama gris neutro' },
+              { key: 'SOFTWARE', val: 'Adobe Lightroom (revelado), Adobe Photoshop (postproducción) y Adobe InDesign (maquetación editorial)' }
+            ],
+            ganttEyebrow: 'CRONOGRAMA DE EJECUCIÓN // CURSO 2026–2027 (TOCA CADA FASE PARA DETALLE)',
+            ganttPhaseCol: 'FASE DEL PROYECTO',
+            ganttMonths: ['DIC', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY'],
+            ganttPhasePrefix: 'FASE 0',
+            budEyebrow: 'RECURSOS Y COSTES ESTIMADOS // ESCUELA DE ARTE DE MURCIA',
+            budTitle: 'VIABILIDAD PRESUPUESTARIA',
+            budRows: [
+              { label: 'Cámaras Canon R10 y Sony A6000 (propiedad / préstamo)', amount: '1.700 €' },
+              { label: 'Flashes Godox DP800IIIV y DPIII-600V + difusores (plató escuela)', amount: '389 € + 319 € + 150 €' },
+              { label: 'Dietas por sesión de fotografía (5–10 € / sesión)', amount: '300 €' },
+              { label: 'Desplazamientos (propios y de modelos)', amount: '200 € – 300 €' },
+              { label: 'Impresión de la revista (prueba + 5 uds estucado mate)', amount: '100 €' }
+            ],
+            budTotalLabel: 'TOTAL VALORADO DE PRODUCCIÓN',
+            budTotalAmount: '2.888 € – 3.188 €',
+            budNote: 'El proyecto es plenamente viable al disponer en propiedad o préstamo del grueso del equipo técnico y contar con el plató y flashes de la Escuela de Arte de Murcia, además de la colaboración no remunerada de los modelos mediante cesión de derechos; el desembolso real asumido se limita a dietas, desplazamientos e impresión del fanzine.',
+            colEyebrow: 'CRÉDITOS Y ESPECIFICACIONES DE EDICIÓN',
+            colTitle: 'KROMO EDICIÓN PIN',
+            colRows: [
+              { key: 'AUTORÍA Y DIRECCIÓN', val: 'Moisés Marín Acosta' },
+              { key: 'TUTORÍA Y MARCO', val: 'Claudia Alonso y Ricardo Cana · Proyecto Integrado — Escuela de Arte de Murcia 2026–2027' },
+              { key: 'TIPOGRAFÍA', val: 'Space Grotesk' },
+              { key: 'SOPORTE E IMPRESIÓN DEL DOSSIER', val: 'Web interactiva + Dossier en A3 plegado · Impreso en Murcia en IDE Pagán — Diciembre 2026' }
+            ]
+          }
         },
-        {
-          id: 'KRM-02',
-          num: '02',
-          name: 'UNNAMED',
-          shortArch: 'Abrigo Pelo & Armamento Táctico',
-          archetype: 'SLOT BLOQUEADO // EN DESARROLLO',
-          lore: 'Expediente abierto para la fase de casting y estilismo. Su postura, presencia escénica y relación con el objeto/arma se definirán durante las pruebas de plató antes de pasar a captura definitiva.',
-          weapon: 'Subfusil táctico + Desert Eagle',
-          styling: 'Por definir según casting y códigos del roster'
-        },
-        {
-          id: 'KRM-03',
-          num: '03',
-          name: '?????',
-          shortArch: 'Por desvelar',
-          archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
-          lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
-          weapon: '?????',
-          styling: '?????'
-        },
-        {
-          id: 'KRM-04',
-          num: '04',
-          name: '?????',
-          shortArch: 'Por desvelar',
-          archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
-          lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
-          weapon: '?????',
-          styling: '?????'
-        },
-        {
-          id: 'KRM-05',
-          num: '05',
-          name: '?????',
-          shortArch: 'Por desvelar',
-          archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
-          lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
-          weapon: '?????',
-          styling: '?????'
-        },
-        {
-          id: 'KRM-06',
-          num: '06',
-          name: '?????',
-          shortArch: 'Por desvelar',
-          archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
-          lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
-          weapon: '?????',
-          styling: '?????'
+        en: {
+          docTitle: 'KROMO — Interactive PIN Dossier',
+          brandHomeTitle: 'Back to 01 PROJECT',
+          brandSub: 'PIN DOSSIER // 2026-2027',
+          navAria: 'Main sections',
+          nav: ['01 PROJECT', '02 ROSTER (06)', '03 VS MATCHES', '04 REFERENCES', '05 PRODUCTION'],
+          langBtnTitle: 'Switch language ES / EN',
+          sfxOn: 'SFX ON',
+          sfxOff: 'SFX OFF',
+          sealAlt: 'KROMO Seal',
+          lightboxDefault: 'KROMO // FULL VIEW',
+          lightboxClose: '[× CLOSE]',
+          footerCredits: 'AUTHORSHIP: MOISÉS MARÍN ACOSTA · SUPERVISION: CLAUDIA ALONSO & RICARDO CANA',
+          footerSchool: 'ESCUELA DE ARTE DE MURCIA',
+          footerKeysDesktop: 'KEYS [1–5] QUICK NAVIGATION',
+          footerKeysMobile: 'TAP A PHOTO IN ROSTER / VS TO ZOOM',
+          sec01: {
+            figBottom: 'FIG. 01 — STUDIO ARCHETYPE // SPLASH ART PORTRAIT',
+            eyebrow: 'NATURE: PERSONAL AUTHORSHIP · FIELD: PHOTOGRAPHY & EDITORIAL DESIGN',
+            h1: 'AESTHETICIZATION OF VIOLENCE AND VIDEO GAME ARCHETYPES',
+            body: 'This project investigates the aestheticization of violence and the construction of contemporary identity through the visual codes of arcade fighting games. Through a roster of six archetypal characters with <em>splash art</em> presentation portraits and combat scenes, it examines how the mass consumption of action cinema and video games has numbed our sensitivity to violence. By moving weaponry and physical confrontation into a clean, stylized studio environment, weapons cease to read as instruments of harm and become aesthetic accessories.',
+            row1Key: '06 CHARACTERS',
+            row1Val: '10–12 individual photographs (2 per fighter: <em>splash art</em> presentation portrait and action shot).',
+            row2Key: '03–05 VS MATCHES',
+            row2Val: 'Choreographed confrontation and interaction scenes between characters on set.',
+            row3Key: '20-PAGE FANZINE + 3 PRINTS',
+            row3Val: 'Editorial layout on 170gsm matte coated paper (folded A3 Dossier) plus physical printing of 3 final works (2 portraits and 1 match).',
+            cta: 'SELECT FIGHTER IN THE ROSTER'
+          },
+          sec02: {
+            poseSplashBtn: '[01 SPLASH ART]',
+            poseActionBtn: '[02 ACTION SHOT]',
+            poseSplashLabel: 'SPLASH ART PORTRAIT',
+            poseActionLabel: 'ACTION SHOT',
+            zoomTitle: 'Click to view fullscreen',
+            figPrefix: 'FIG.',
+            eyebrow: 'ARCADE ROSTER // CHARACTER SELECTION',
+            keysHint: '(ARROWS ← / →)',
+            weaponKey: 'WEAPON / PROP',
+            stylingKey: 'STYLING'
+          },
+          sec03: {
+            zoomTitle: 'Click to view fullscreen',
+            figPrefix: 'CONFRONTATION SCENE //',
+            eyebrow: 'SET CHOREOGRAPHY // MATCH SELECTION',
+            keysHint: '(ARROWS ↑ / ↓)',
+            soon: 'SOON',
+            lightboxPrefix: 'MATCH //'
+          },
+          sec04: {
+            group1: 'ARTISTIC ANTECEDENTS (01–04)',
+            group2: 'AESTHETIC & EDITORIAL REFERENCES (05–08)',
+            keysHint: '(ARROWS ↑ / ↓)',
+            appLabel: 'APPLICATION IN KROMO'
+          },
+          sec05: {
+            tabs: [
+              '01 TECH & AESTHETIC SPECS',
+              '02 TIMELINE (DEC–MAY)',
+              '03 FEASIBILITY & COLOPHON'
+            ],
+            memSub: 'PRODUCTION DOSSIER // PIN',
+            estEyebrow: 'ART DIRECTION // VISUAL LANGUAGE',
+            estTitle: 'AESTHETIC ASPECTS',
+            estRows: [
+              { key: 'POSES & BODY', val: 'Exaggerated stances, aggressive foreshortening with wide-angle optics and defiant attitude inspired by fighting game presentation portraits.' },
+              { key: 'STYLING & WEAPONS', val: 'Fusion of contemporary streetwear codes with real or blunt weapons treated as aesthetic accessories against a neutral grey backdrop.' },
+              { key: 'VS MATCHES', val: 'Dynamic two-player compositions choreographing physical clashes between archetypes, replacing real violence with theatrical staging.' },
+              { key: 'EDITORIAL TONE', val: 'Brutalist, clean aesthetic inspired by independent magazines (032c), using a light matte background and Space Grotesk typography.' }
+            ],
+            tecEyebrow: 'INFRASTRUCTURE // HARDWARE & SOFTWARE',
+            tecTitle: 'TECHNICAL ASPECTS',
+            tecRows: [
+              { key: 'CAMERAS & LENSES', val: 'Canon EOS R10 (RF 18-150mm) / Sony A6000 (E 16-50mm)' },
+              { key: 'STUDIO LIGHTING', val: 'Godox DP800IIIV & Godox DPIII-600V studio strobes + modifiers (Escuela de Arte de Murcia)' },
+              { key: 'PROPS & WARDROBE', val: 'Katana, tactical replicas, steel fan, Y2K streetwear and neutral grey cyclorama' },
+              { key: 'SOFTWARE', val: 'Adobe Lightroom (RAW processing), Adobe Photoshop (post-production) and Adobe InDesign (editorial layout)' }
+            ],
+            ganttEyebrow: 'EXECUTION TIMELINE // 2026–2027 ACADEMIC YEAR (TAP EACH PHASE FOR DETAILS)',
+            ganttPhaseCol: 'PROJECT PHASE',
+            ganttMonths: ['DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY'],
+            ganttPhasePrefix: 'PHASE 0',
+            budEyebrow: 'RESOURCES & ESTIMATED COSTS // ESCUELA DE ARTE DE MURCIA',
+            budTitle: 'BUDGET FEASIBILITY',
+            budRows: [
+              { label: 'Canon R10 & Sony A6000 cameras (owned / loaned)', amount: '€1,700' },
+              { label: 'Godox DP800IIIV & DPIII-600V strobes + modifiers (school studio)', amount: '€389 + €319 + €150' },
+              { label: 'Per-session photography allowances (€5–10 / session)', amount: '€300' },
+              { label: 'Travel expenses (self & models)', amount: '€200 – €300' },
+              { label: 'Magazine printing (proof + 5 copies matte coated)', amount: '€100' }
+            ],
+            budTotalLabel: 'TOTAL VALUED PRODUCTION',
+            budTotalAmount: '€2,888 – €3,188',
+            budNote: 'The project is fully feasible since most technical gear is owned or on loan and the studio and strobes at Escuela de Arte de Murcia are available, alongside unpaid model participation via rights release; actual out-of-pocket spending is limited to allowances, travel and fanzine printing.',
+            colEyebrow: 'CREDITS & EDITION SPECIFICATIONS',
+            colTitle: 'KROMO PIN EDITION',
+            colRows: [
+              { key: 'AUTHORSHIP & DIRECTION', val: 'Moisés Marín Acosta' },
+              { key: 'SUPERVISION & CONTEXT', val: 'Claudia Alonso & Ricardo Cana · Integrated Project — Escuela de Arte de Murcia 2026–2027' },
+              { key: 'TYPOGRAPHY', val: 'Space Grotesk' },
+              { key: 'DOSSIER FORMAT & PRINTING', val: 'Interactive web + Folded A3 Dossier · Printed in Murcia at IDE Pagán — December 2026' }
+            ]
+          }
         }
-      ];
+      };
+
+      const CHARACTERS_I18N = {
+        es: [
+          {
+            id: 'KRM-01',
+            num: '01',
+            name: 'UNNAMED',
+            shortArch: 'Katana & Streetwear Amarillo',
+            archetype: 'SLOT BLOQUEADO // EN DESARROLLO',
+            lore: 'Expediente abierto para la fase de casting y estilismo. Su postura, presencia escénica y relación con el objeto/arma se definirán durante las pruebas de plató antes de pasar a captura definitiva.',
+            weapon: 'Katana de acero templado con empuñadura trenzada',
+            styling: 'Por definir según casting y códigos del roster'
+          },
+          {
+            id: 'KRM-02',
+            num: '02',
+            name: 'UNNAMED',
+            shortArch: 'Abrigo Pelo & Armamento Táctico',
+            archetype: 'SLOT BLOQUEADO // EN DESARROLLO',
+            lore: 'Expediente abierto para la fase de casting y estilismo. Su postura, presencia escénica y relación con el objeto/arma se definirán durante las pruebas de plató antes de pasar a captura definitiva.',
+            weapon: 'Subfusil táctico + Desert Eagle',
+            styling: 'Por definir según casting y códigos del roster'
+          },
+          {
+            id: 'KRM-03',
+            num: '03',
+            name: '?????',
+            shortArch: 'Por desvelar',
+            archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
+            lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
+            weapon: '?????',
+            styling: '?????'
+          },
+          {
+            id: 'KRM-04',
+            num: '04',
+            name: '?????',
+            shortArch: 'Por desvelar',
+            archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
+            lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
+            weapon: '?????',
+            styling: '?????'
+          },
+          {
+            id: 'KRM-05',
+            num: '05',
+            name: '?????',
+            shortArch: 'Por desvelar',
+            archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
+            lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
+            weapon: '?????',
+            styling: '?????'
+          },
+          {
+            id: 'KRM-06',
+            num: '06',
+            name: '?????',
+            shortArch: 'Por desvelar',
+            archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE',
+            lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
+            weapon: '?????',
+            styling: '?????'
+          }
+        ],
+        en: [
+          {
+            id: 'KRM-01',
+            num: '01',
+            name: 'UNNAMED',
+            shortArch: 'Katana & Yellow Streetwear',
+            archetype: 'LOCKED SLOT // IN DEVELOPMENT',
+            lore: 'Open file for the casting and styling stage. Stance, stage presence and relationship with the prop/weapon will be defined during studio tests before final capture.',
+            weapon: 'Tempered steel katana with braided hilt',
+            styling: 'To be defined based on casting and roster codes'
+          },
+          {
+            id: 'KRM-02',
+            num: '02',
+            name: 'UNNAMED',
+            shortArch: 'Fur Coat & Tactical Armory',
+            archetype: 'LOCKED SLOT // IN DEVELOPMENT',
+            lore: 'Open file for the casting and styling stage. Stance, stage presence and relationship with the prop/weapon will be defined during studio tests before final capture.',
+            weapon: 'Tactical submachine gun + Desert Eagle',
+            styling: 'To be defined based on casting and roster codes'
+          },
+          {
+            id: 'KRM-03',
+            num: '03',
+            name: '?????',
+            shortArch: 'To be revealed',
+            archetype: 'LOCKED ARCHETYPE // PENDING',
+            lore: 'Character not yet revealed. Identity, styling and technical sheet will be added after upcoming studio shoots.',
+            weapon: '?????',
+            styling: '?????'
+          },
+          {
+            id: 'KRM-04',
+            num: '04',
+            name: '?????',
+            shortArch: 'To be revealed',
+            archetype: 'LOCKED ARCHETYPE // PENDING',
+            lore: 'Character not yet revealed. Identity, styling and technical sheet will be added after upcoming studio shoots.',
+            weapon: '?????',
+            styling: '?????'
+          },
+          {
+            id: 'KRM-05',
+            num: '05',
+            name: '?????',
+            shortArch: 'To be revealed',
+            archetype: 'LOCKED ARCHETYPE // PENDING',
+            lore: 'Character not yet revealed. Identity, styling and technical sheet will be added after upcoming studio shoots.',
+            weapon: '?????',
+            styling: '?????'
+          },
+          {
+            id: 'KRM-06',
+            num: '06',
+            name: '?????',
+            shortArch: 'To be revealed',
+            archetype: 'LOCKED ARCHETYPE // PENDING',
+            lore: 'Character not yet revealed. Identity, styling and technical sheet will be added after upcoming studio shoots.',
+            weapon: '?????',
+            styling: '?????'
+          }
+        ]
+      };
 
       const MATCHUPS = [
         {
@@ -1497,117 +1778,247 @@
         }
       ];
 
-      const REFERENCES = [
-        {
-          id: '01',
-          group: 'ANTECEDENTE',
-          title: 'JOSEPH DELAPPE',
-          subtitle: 'Elegy: GTA USA Gun Homicides',
-          desc: 'Recrea y retransmite dentro de GTA V las muertes reales por armas de fuego ocurridas en EE. UU., confrontando la frialdad estadística y lúdica del videojuego con la violencia real.',
-          app: 'Sirve como base crítica para cuestionar cómo la interfaz del videojuego anestesia nuestra percepción ante el armamento.'
-        },
-        {
-          id: '02',
-          group: 'ANTECEDENTE',
-          title: 'KENNETH ANDERSON',
-          subtitle: 'Glamcult Magazine Identity',
-          desc: 'Serie editorial donde construye retratos de personajes arquetípicos muy marcados en estudio, para después hacerlos interactuar y enfrentarse entre sí como un catálogo vivo.',
-          app: 'Define la metodología central de KROMO: crear retratos individuales de arquetipos en estudio y cruzarlos en escenas de combate.'
-        },
-        {
-          id: '03',
-          group: 'ANTECEDENTE',
-          title: 'MARCO BRAMBILLA',
-          subtitle: 'Civilization',
-          desc: 'Acumula y recontextualiza secuencias icónicas de violencia, tiroteos y duelos del cine de Hollywood para evidenciar cómo la repetición convierte la brutalidad en puro espectáculo.',
-          app: 'Fundamenta la idea de repetición estética y acumulación de códigos de acción despojados de consecuencias reales.'
-        },
-        {
-          id: '04',
-          group: 'ANTECEDENTE',
-          title: 'NADIA LEE COHEN',
-          subtitle: 'Hello My Name Is',
-          desc: 'Personajes ficticios hiperestilizados con poses icónicas que funcionan casi como un catálogo de selección de personajes con su propia identidad y micro-historia.',
-          app: 'Inspira la creación de fichas de personaje con nombre propio, vestuario cerrado y un micro-lore que sintetiza su rol.'
-        },
-        {
-          id: '05',
-          group: 'REFERENTE',
-          title: 'FIGHTERS ARCADE',
-          subtitle: 'Tekken 8, Street Fighter, Guilty Gear',
-          desc: 'La arquitectura visual de los rosters de selección, los splash arts de presentación donde cada luchador se define en una sola pose y el lenguaje corporal exagerado.',
-          app: 'Aporta la estructura de roster seleccionable, las poses de presentación y el formato de enfrentamiento VS.'
-        },
-        {
-          id: '06',
-          group: 'REFERENTE',
-          title: 'CINE DE ACCIÓN',
-          subtitle: 'Kill Bill, John Wick',
-          desc: 'La coreografía del combate tratada como una pieza de danza o moda, donde el vestuario pesa tanto como el arma (cazadora amarilla, sastrería negra, katana).',
-          app: 'Guía la dirección de arte del vestuario y la coreografía teatral de las armas como accesorios de moda.'
-        },
-        {
-          id: '07',
-          group: 'REFERENTE',
-          title: 'DISEÑO EDITORIAL BRUTALISTA',
-          subtitle: '032c, Mike Meiré',
-          desc: 'Retículas crudas visibles, tipografías geométricas de alto impacto y bloques tipo ficha técnica (HUD) sobre papel mate.',
-          app: 'Determina la maquetación del fanzine y de este dossier: papel #E8E8E1, filetes de 1px y tipografía Space Grotesk.'
-        },
-        {
-          id: '08',
-          group: 'REFERENTE',
-          title: 'HUGO COMTE',
-          subtitle: 'Nikita',
-          desc: 'Retratos de estudio con iluminación dura, estética de finales de los 90 e Y2K y poses de acción congeladas que trasladan el imaginario de los videojuegos a la revista.',
-          app: 'Marca el esquema de iluminación dura con flashes Godox, las gafas Y2K y el acabado brillante sobre fondo neutro.'
-        }
-      ];
+      const REFERENCES_I18N = {
+        es: [
+          {
+            id: '01',
+            group: 'ANTECEDENTE',
+            title: 'JOSEPH DELAPPE',
+            subtitle: 'Elegy: GTA USA Gun Homicides',
+            desc: 'Recrea y retransmite dentro de GTA V las muertes reales por armas de fuego ocurridas en EE. UU., confrontando la frialdad estadística y lúdica del videojuego con la violencia real.',
+            app: 'Sirve como base crítica para cuestionar cómo la interfaz del videojuego anestesia nuestra percepción ante el armamento.'
+          },
+          {
+            id: '02',
+            group: 'ANTECEDENTE',
+            title: 'KENNETH ANDERSON',
+            subtitle: 'Glamcult Magazine Identity',
+            desc: 'Serie editorial donde construye retratos de personajes arquetípicos muy marcados en estudio, para después hacerlos interactuar y enfrentarse entre sí como un catálogo vivo.',
+            app: 'Define la metodología central de KROMO: crear retratos individuales de arquetipos en estudio y cruzarlos en escenas de combate.'
+          },
+          {
+            id: '03',
+            group: 'ANTECEDENTE',
+            title: 'MARCO BRAMBILLA',
+            subtitle: 'Civilization',
+            desc: 'Acumula y recontextualiza secuencias icónicas de violencia, tiroteos y duelos del cine de Hollywood para evidenciar cómo la repetición convierte la brutalidad en puro espectáculo.',
+            app: 'Fundamenta la idea de repetición estética y acumulación de códigos de acción despojados de consecuencias reales.'
+          },
+          {
+            id: '04',
+            group: 'ANTECEDENTE',
+            title: 'NADIA LEE COHEN',
+            subtitle: 'Hello My Name Is',
+            desc: 'Personajes ficticios hiperestilizados con poses icónicas que funcionan casi como un catálogo de selección de personajes con su propia identidad y micro-historia.',
+            app: 'Inspira la creación de fichas de personaje con nombre propio, vestuario cerrado y un micro-lore que sintetiza su rol.'
+          },
+          {
+            id: '05',
+            group: 'REFERENTE',
+            title: 'FIGHTERS ARCADE',
+            subtitle: 'Tekken 8, Street Fighter, Guilty Gear',
+            desc: 'La arquitectura visual de los rosters de selección, los splash arts de presentación donde cada luchador se define en una sola pose y el lenguaje corporal exagerado.',
+            app: 'Aporta la estructura de roster seleccionable, las poses de presentación y el formato de enfrentamiento VS.'
+          },
+          {
+            id: '06',
+            group: 'REFERENTE',
+            title: 'CINE DE ACCIÓN',
+            subtitle: 'Kill Bill, John Wick',
+            desc: 'La coreografía del combate tratada como una pieza de danza o moda, donde el vestuario pesa tanto como el arma (cazadora amarilla, sastrería negra, katana).',
+            app: 'Guía la dirección de arte del vestuario y la coreografía teatral de las armas como accesorios de moda.'
+          },
+          {
+            id: '07',
+            group: 'REFERENTE',
+            title: 'DISEÑO EDITORIAL BRUTALISTA',
+            subtitle: '032c, Mike Meiré',
+            desc: 'Retículas crudas visibles, tipografías geométricas de alto impacto y bloques tipo ficha técnica (HUD) sobre papel mate.',
+            app: 'Determina la maquetación del fanzine y de este dossier: papel #E8E8E1, filetes de 1px y tipografía Space Grotesk.'
+          },
+          {
+            id: '08',
+            group: 'REFERENTE',
+            title: 'HUGO COMTE',
+            subtitle: 'Nikita',
+            desc: 'Retratos de estudio con iluminación dura, estética de finales de los 90 e Y2K y poses de acción congeladas que trasladan el imaginario de los videojuegos a la revista.',
+            app: 'Marca el esquema de iluminación dura con flashes Godox, las gafas Y2K y el acabado brillante sobre fondo neutro.'
+          }
+        ],
+        en: [
+          {
+            id: '01',
+            group: 'ANTECEDENT',
+            title: 'JOSEPH DELAPPE',
+            subtitle: 'Elegy: GTA USA Gun Homicides',
+            desc: 'Recreates and streams real US gun homicides inside GTA V, contrasting the statistical, playful detachment of the game with real-world violence.',
+            app: 'Serves as a critical foundation to question how video game interfaces numb our perception of weaponry.'
+          },
+          {
+            id: '02',
+            group: 'ANTECEDENT',
+            title: 'KENNETH ANDERSON',
+            subtitle: 'Glamcult Magazine Identity',
+            desc: 'Editorial series building sharply defined archetypal portraits in the studio, then having them interact and clash as a living catalogue.',
+            app: 'Defines KROMO’s core methodology: creating individual archetype portraits in the studio and pairing them in combat scenes.'
+          },
+          {
+            id: '03',
+            group: 'ANTECEDENT',
+            title: 'MARCO BRAMBILLA',
+            subtitle: 'Civilization',
+            desc: 'Compiles and recontextualizes iconic violence, shootouts and duels from Hollywood cinema to show how repetition turns brutality into sheer spectacle.',
+            app: 'Underpins the idea of aesthetic repetition and accumulation of action tropes stripped of real consequences.'
+          },
+          {
+            id: '04',
+            group: 'ANTECEDENT',
+            title: 'NADIA LEE COHEN',
+            subtitle: 'Hello My Name Is',
+            desc: 'Hyper-stylized fictional characters in iconic poses that function almost like a character-select lineup with their own identity and micro-story.',
+            app: 'Inspires character cards with a distinct name, fixed wardrobe and a micro-lore summarizing their role.'
+          },
+          {
+            id: '05',
+            group: 'REFERENCE',
+            title: 'FIGHTERS ARCADE',
+            subtitle: 'Tekken 8, Street Fighter, Guilty Gear',
+            desc: 'The visual architecture of character select rosters, presentation splash arts defining each fighter in a single pose, and exaggerated body language.',
+            app: 'Provides the selectable roster structure, presentation poses and VS match format.'
+          },
+          {
+            id: '06',
+            group: 'REFERENCE',
+            title: 'ACTION CINEMA',
+            subtitle: 'Kill Bill, John Wick',
+            desc: 'Combat choreography treated as dance or fashion, where wardrobe carries as much weight as the weapon (yellow jacket, black tailoring, katana).',
+            app: 'Guides wardrobe art direction and theatrical weapon choreography as fashion accessories.'
+          },
+          {
+            id: '07',
+            group: 'REFERENCE',
+            title: 'BRUTALIST EDITORIAL DESIGN',
+            subtitle: '032c, Mike Meiré',
+            desc: 'Visible raw grids, high-impact geometric typefaces and HUD-like spec blocks set on matte paper.',
+            app: 'Shapes the layout of both the fanzine and this dossier: #E8E8E1 paper, 1px rules and Space Grotesk type.'
+          },
+          {
+            id: '08',
+            group: 'REFERENCE',
+            title: 'HUGO COMTE',
+            subtitle: 'Nikita',
+            desc: 'Hard-lit studio portraits, late-90s / Y2K aesthetics and frozen action poses bringing video game imagery into print.',
+            app: 'Sets the hard lighting scheme with Godox strobes, Y2K eyewear and glossy finish over a neutral backdrop.'
+          }
+        ]
+      };
 
-      const GANTT_PHASES = [
-        {
-          code: '01. INVESTIGACIÓN Y LORE',
-          left: 0,
-          width: 16.67,
-          period: 'DICIEMBRE 2026',
-          detail: 'Estado de la cuestión, análisis de antecedentes (DeLappe, Anderson, Brambilla), redacción del statement y definición de los 6 arquetipos.'
-        },
-        {
-          code: '02. CASTING, ESTILISMO Y PROPS',
-          left: 16.67,
-          width: 23.33,
-          period: 'ENERO — MEDIADOS DE FEBRERO 2027',
-          detail: 'Selección de los 6 modelos, cesión de derechos, búsqueda de vestuario urbano Y2K y adquisición/preparación de réplicas y armas de atrezzo.'
-        },
-        {
-          code: '03. CAPTURA (6 PERSONAJES)',
-          left: 0,
-          width: 56.3,
-          period: 'DICIEMBRE 2026 — MARZO 2027',
-          detail: 'Sesiones individuales en el plató de la Escuela de Arte de Murcia (10–12 fotografías: retrato splash art y toma de acción por cada luchador).'
-        },
-        {
-          code: '04. CAPTURA (COMBATES VS)',
-          left: 50,
-          width: 16.67,
-          period: 'MARZO 2027',
-          detail: 'Coreografía en pareja y sesiones de enfrentamiento entre arquetipos (3 a 5 escenas VS con óptica angular y flashes Godox).'
-        },
-        {
-          code: '05. SELECCIÓN Y POSTPRODUCCIÓN',
-          left: 66.67,
-          width: 16.67,
-          period: 'ABRIL 2027',
-          detail: 'Curaduría final de contactos en Lightroom, etalonaje editorial, retoque de piel/brillos metálicos en Photoshop y preparación de artes finales.'
-        },
-        {
-          code: '06. MAQUETACIÓN E IMPRESIÓN',
-          left: 83.33,
-          width: 16.67,
-          period: 'MAYO 2027',
-          detail: 'Diseño editorial en InDesign del fanzine de 20 páginas (Dossier A3 plegado en papel mate 170g) e impresión física de 3 obras finales.'
-        }
-      ];
+      const GANTT_PHASES_I18N = {
+        es: [
+          {
+            code: '01. INVESTIGACIÓN Y LORE',
+            left: 0,
+            width: 16.67,
+            period: 'DICIEMBRE 2026',
+            detail: 'Estado de la cuestión, análisis de antecedentes (DeLappe, Anderson, Brambilla), redacción del statement y definición de los 6 arquetipos.'
+          },
+          {
+            code: '02. CASTING, ESTILISMO Y PROPS',
+            left: 16.67,
+            width: 23.33,
+            period: 'ENERO — MEDIADOS DE FEBRERO 2027',
+            detail: 'Selección de los 6 modelos, cesión de derechos, búsqueda de vestuario urbano Y2K y adquisición/preparación de réplicas y armas de atrezzo.'
+          },
+          {
+            code: '03. CAPTURA (6 PERSONAJES)',
+            left: 0,
+            width: 56.3,
+            period: 'DICIEMBRE 2026 — MARZO 2027',
+            detail: 'Sesiones individuales en el plató de la Escuela de Arte de Murcia (10–12 fotografías: retrato splash art y toma de acción por cada luchador).'
+          },
+          {
+            code: '04. CAPTURA (COMBATES VS)',
+            left: 50,
+            width: 16.67,
+            period: 'MARZO 2027',
+            detail: 'Coreografía en pareja y sesiones de enfrentamiento entre arquetipos (3 a 5 escenas VS con óptica angular y flashes Godox).'
+          },
+          {
+            code: '05. SELECCIÓN Y POSTPRODUCCIÓN',
+            left: 66.67,
+            width: 16.67,
+            period: 'ABRIL 2027',
+            detail: 'Curaduría final de contactos en Lightroom, etalonaje editorial, retoque de piel/brillos metálicos en Photoshop y preparación de artes finales.'
+          },
+          {
+            code: '06. MAQUETACIÓN E IMPRESIÓN',
+            left: 83.33,
+            width: 16.67,
+            period: 'MAYO 2027',
+            detail: 'Diseño editorial en InDesign del fanzine de 20 páginas (Dossier A3 plegado en papel mate 170g) e impresión física de 3 obras finales.'
+          }
+        ],
+        en: [
+          {
+            code: '01. RESEARCH & LORE',
+            left: 0,
+            width: 16.67,
+            period: 'DECEMBER 2026',
+            detail: 'State of the art, analysis of antecedents (DeLappe, Anderson, Brambilla), project statement and definition of the 6 archetypes.'
+          },
+          {
+            code: '02. CASTING, STYLING & PROPS',
+            left: 16.67,
+            width: 23.33,
+            period: 'JANUARY — MID-FEBRUARY 2027',
+            detail: 'Selection of the 6 models, rights release, Y2K streetwear sourcing and acquisition/prep of prop replicas and weapons.'
+          },
+          {
+            code: '03. SHOOT (6 CHARACTERS)',
+            left: 0,
+            width: 56.3,
+            period: 'DECEMBER 2026 — MARCH 2027',
+            detail: 'Individual studio shoots at Escuela de Arte de Murcia (10–12 photographs: splash art portrait and action shot per fighter).'
+          },
+          {
+            code: '04. SHOOT (VS MATCHES)',
+            left: 50,
+            width: 16.67,
+            period: 'MARCH 2027',
+            detail: 'Two-person choreography and head-to-head archetype sessions (3 to 5 VS scenes with wide-angle optics and Godox strobes).'
+          },
+          {
+            code: '05. SELECTION & POST-PRODUCTION',
+            left: 66.67,
+            width: 16.67,
+            period: 'APRIL 2027',
+            detail: 'Final contact sheet curation in Lightroom, editorial color grading, skin/metallic retouching in Photoshop and print prep.'
+          },
+          {
+            code: '06. LAYOUT & PRINTING',
+            left: 83.33,
+            width: 16.67,
+            period: 'MAY 2027',
+            detail: 'InDesign editorial layout for the 20-page fanzine (folded A3 Dossier on 170gsm matte paper) and physical printing of 3 final works.'
+          }
+        ]
+      };
+
+      function getT() {
+        return I18N[state.lang] || I18N.es;
+      }
+
+      function getCharacters() {
+        return CHARACTERS_I18N[state.lang] || CHARACTERS_I18N.es;
+      }
+
+      function getReferences() {
+        return REFERENCES_I18N[state.lang] || REFERENCES_I18N.es;
+      }
+
+      function getGanttPhases() {
+        return GANTT_PHASES_I18N[state.lang] || GANTT_PHASES_I18N.es;
+      }
 
       function isMobileViewport() {
         return window.innerWidth <= 900;
@@ -1766,9 +2177,10 @@
       // 3. KROMO CIRCULAR SEAL RENDERER
       // =========================================================================
       function renderAllSeals() {
+        const t = getT();
         const headerSlot = document.getElementById('header-seal-slot');
         const colophonSlot = document.getElementById('colophon-seal-slot');
-        const content = '<img src="' + encodeURI(ASSET_PATHS.seal) + '" alt="Logo KROMO" style="width:100%;height:100%;object-fit:contain;border-radius:50%!important;" />';
+        const content = '<img src="' + encodeURI(ASSET_PATHS.seal) + '" alt="' + t.sealAlt + '" style="width:100%;height:100%;object-fit:contain;border-radius:50%!important;" />';
 
         if (headerSlot) headerSlot.innerHTML = content;
         if (colophonSlot) colophonSlot.innerHTML = content;
@@ -1895,11 +2307,59 @@
       }
 
       // =========================================================================
-      // 6. VIEW RENDERERS (STRICT 16:10 FRAMING)
+      // 6. STATIC CHROME TRANSLATION & VIEW RENDERERS (STRICT 16:10 FRAMING)
       // =========================================================================
+      function applyChromeTranslations() {
+        const t = getT();
+        document.documentElement.lang = state.lang;
+        document.title = t.docTitle;
+
+        const brandHome = document.getElementById('brand-home-btn');
+        if (brandHome) brandHome.title = t.brandHomeTitle;
+
+        const brandSub = document.getElementById('brand-sub-text');
+        if (brandSub) brandSub.textContent = t.brandSub;
+
+        const mainNav = document.getElementById('main-nav-bar');
+        if (mainNav) mainNav.setAttribute('aria-label', t.navAria);
+
+        t.nav.forEach(function (label, idx) {
+          const btn = document.getElementById('nav-btn-' + idx);
+          if (btn) btn.textContent = label;
+        });
+
+        const langBtn = document.getElementById('lang-toggle-btn');
+        if (langBtn) {
+          langBtn.title = t.langBtnTitle;
+          langBtn.classList.toggle('active', state.lang === 'en');
+        }
+
+        const sfxBtn = document.getElementById('sfx-toggle-btn');
+        if (sfxBtn) {
+          sfxBtn.textContent = state.sfxEnabled ? t.sfxOn : t.sfxOff;
+        }
+
+        if (!lightboxEl.classList.contains('open')) {
+          lightboxLabel.textContent = t.lightboxDefault;
+        }
+        lightboxCloseBtn.textContent = t.lightboxClose;
+
+        const fCredits = document.getElementById('footer-credits');
+        const fSchool = document.getElementById('footer-school');
+        const fKeysD = document.getElementById('footer-keys-desktop');
+        const fKeysM = document.getElementById('footer-keys-mobile');
+        if (fCredits) fCredits.textContent = t.footerCredits;
+        if (fSchool) fSchool.textContent = t.footerSchool;
+        if (fKeysD) fKeysD.textContent = t.footerKeysDesktop;
+        if (fKeysM) fKeysM.textContent = t.footerKeysMobile;
+
+        renderAllSeals();
+      }
+
       const viewport = document.getElementById('main-viewport');
 
       function renderSection01() {
+        const t = getT().sec01;
         const isCoverDone = Boolean(ASSET_PATHS.cover);
 
         viewport.innerHTML = [
@@ -1911,35 +2371,33 @@
           '      </div>',
           '      <div class="frame-media-16-10" id="cover-media-slot"></div>',
           '      <div class="frame-bottom-bar">',
-          '        <span>FIG. 01 — ARQUETIPO DE ESTUDIO // RETRATO SPLASH ART</span>',
+          '        <span>' + t.figBottom + '</span>',
           '        <span class="status-dot ' + (isCoverDone ? 'done' : 'pending') + '"></span>',
           '      </div>',
           '    </div>',
           '  </div>',
           '  <div class="project-sheet">',
           '    <div>',
-          '      <div class="eyebrow">NATURALEZA: PERSONAL DE AUTOR · ÁREA: FOTOGRAFÍA Y DISEÑO EDITORIAL</div>',
-          '      <h1 class="main-h1">ESTETIZACIÓN DE LA VIOLENCIA Y ARQUETIPOS DE VIDEOJUEGOS</h1>',
-          '      <p class="body-copy">',
-          '        Este proyecto investiga la estetización de la violencia y la construcción de la identidad contemporánea a través de los códigos visuales de los videojuegos de lucha arcade. Mediante un roster de seis personajes arquetípicos con retratos de presentación tipo <em>splash art</em> y escenas de combate, se analiza cómo el consumo masivo de cine de acción y videojuegos ha anestesiado nuestro pudor ante la violencia. Al trasladar el armamento y el enfrentamiento físico a un entorno de estudio pulcro y estilizado, las armas dejan de percibirse como instrumentos de daño para convertirse en accesorios estéticos.',
-          '      </p>',
+          '      <div class="eyebrow">' + t.eyebrow + '</div>',
+          '      <h1 class="main-h1">' + t.h1 + '</h1>',
+          '      <p class="body-copy">' + t.body + '</p>',
           '      <div class="spec-table">',
           '        <div class="spec-row">',
-          '          <div class="spec-key">06 PERSONAJES</div>',
-          '          <div class="spec-val">10–12 fotografías individuales (2 por luchador: retrato de presentación tipo <em>splash art</em> y toma de acción).</div>',
+          '          <div class="spec-key">' + t.row1Key + '</div>',
+          '          <div class="spec-val">' + t.row1Val + '</div>',
           '        </div>',
           '        <div class="spec-row">',
-          '          <div class="spec-key">03–05 COMBATES VS</div>',
-          '          <div class="spec-val">Escenas de enfrentamiento e interacción coreografiada entre personajes en plató.</div>',
+          '          <div class="spec-key">' + t.row2Key + '</div>',
+          '          <div class="spec-val">' + t.row2Val + '</div>',
           '        </div>',
           '        <div class="spec-row">',
-          '          <div class="spec-key">FANZINE 20 PÁGS + 3 OBRAS</div>',
-          '          <div class="spec-val">Maquetación editorial en papel estucado mate 170g (Dossier A3 plegado) e impresión física de 3 obras finales (2 retratos y 1 combate).</div>',
+          '          <div class="spec-key">' + t.row3Key + '</div>',
+          '          <div class="spec-val">' + t.row3Val + '</div>',
           '        </div>',
           '      </div>',
           '    </div>',
           '    <button class="cta-bar-btn" id="goto-roster-btn">',
-          '      <span>SELECCIONAR LUCHADOR EN EL ROSTER</span>',
+          '      <span>' + t.cta + '</span>',
           '      <span>→</span>',
           '    </button>',
           '  </div>',
@@ -1954,13 +2412,15 @@
       }
 
       function renderSection02() {
-        const char = CHARACTERS[state.rosterIndex];
+        const t = getT().sec02;
+        const characters = getCharacters();
+        const char = characters[state.rosterIndex];
         const rosterKey = char.id + '_' + state.rosterPose;
         const assetPath = ASSET_PATHS.roster[rosterKey] || null;
         const isDone = Boolean(assetPath);
-        const poseLabel = state.rosterPose === 'splash' ? 'RETRATO SPLASH ART' : 'TOMA DE ACCIÓN';
+        const poseLabel = state.rosterPose === 'splash' ? t.poseSplashLabel : t.poseActionLabel;
 
-        const cardsHtml = CHARACTERS.map(function (c, idx) {
+        const cardsHtml = characters.map(function (c, idx) {
           const activeClass = idx === state.rosterIndex ? ' active' : '';
           return [
             '<button class="roster-card' + activeClass + '" data-char-idx="' + idx + '">',
@@ -1977,20 +2437,20 @@
           '      <div class="frame-top-bar">',
           '        <span class="hud-tag">' + char.id + ' // ' + char.name + '</span>',
           '        <div style="display:flex;gap:5px;">',
-          '          <button class="hud-btn' + (state.rosterPose === 'splash' ? ' active' : '') + '" id="pose-splash-btn">[01 SPLASH ART]</button>',
-          '          <button class="hud-btn' + (state.rosterPose === 'action' ? ' active' : '') + '" id="pose-action-btn">[02 TOMA DE ACCIÓN]</button>',
+          '          <button class="hud-btn' + (state.rosterPose === 'splash' ? ' active' : '') + '" id="pose-splash-btn">' + t.poseSplashBtn + '</button>',
+          '          <button class="hud-btn' + (state.rosterPose === 'action' ? ' active' : '') + '" id="pose-action-btn">' + t.poseActionBtn + '</button>',
           '        </div>',
           '      </div>',
-          '      <div class="frame-media-16-10 zoomable" id="roster-media-slot" title="Clic para ampliar en pantalla completa"></div>',
+          '      <div class="frame-media-16-10 zoomable" id="roster-media-slot" title="' + t.zoomTitle + '"></div>',
           '      <div class="frame-bottom-bar">',
-          '        <span>FIG. ' + char.num + ' — ' + char.name + ' // ' + poseLabel + '</span>',
+          '        <span>' + t.figPrefix + ' ' + char.num + ' — ' + char.name + ' // ' + poseLabel + '</span>',
           '        <span class="status-dot ' + (isDone ? 'done' : 'pending') + '"></span>',
           '      </div>',
           '    </div>',
           '  </div>',
           '  <div class="roster-right">',
           '    <div>',
-          '      <div class="eyebrow">ROSTER ARCADE // SELECCIÓN DE PERSONAJE <span class="desktop-only">(FLECHAS ← / →)</span></div>',
+          '      <div class="eyebrow">' + t.eyebrow + ' <span class="desktop-only">' + t.keysHint + '</span></div>',
           '      <div class="roster-grid">' + cardsHtml + '</div>',
           '    </div>',
           '    <div>',
@@ -2001,11 +2461,11 @@
           '      <p class="body-copy">' + char.lore + '</p>',
           '      <div class="spec-table">',
           '        <div class="spec-row">',
-          '          <div class="spec-key">ARMA / PROP</div>',
+          '          <div class="spec-key">' + t.weaponKey + '</div>',
           '          <div class="spec-val">' + char.weapon + '</div>',
           '        </div>',
           '        <div class="spec-row">',
-          '          <div class="spec-key">ESTILISMO</div>',
+          '          <div class="spec-key">' + t.stylingKey + '</div>',
           '          <div class="spec-val">' + char.styling + '</div>',
           '        </div>',
           '      </div>',
@@ -2043,6 +2503,7 @@
       }
 
       function renderSection03() {
+        const t = getT().sec03;
         const match = MATCHUPS[state.vsIndex];
         const assetPath = (ASSET_PATHS.vs && ASSET_PATHS.vs[match.id]) || null;
         const isDone = Boolean(assetPath);
@@ -2060,16 +2521,16 @@
           '        <span class="hud-tag">' + match.leftTag + '</span>',
           '        <span class="hud-tag">' + match.rightTag + '</span>',
           '      </div>',
-          '      <div class="frame-media-16-10 zoomable" id="vs-media-slot" title="Clic para ampliar en pantalla completa"></div>',
+          '      <div class="frame-media-16-10 zoomable" id="vs-media-slot" title="' + t.zoomTitle + '"></div>',
           '      <div class="frame-bottom-bar">',
-          '        <span>ESCENA DE ENFRENTAMIENTO // ' + match.id + ' — ' + match.title + '</span>',
+          '        <span>' + t.figPrefix + ' ' + match.id + ' — ' + match.title + '</span>',
           '        <span class="status-dot ' + (isDone ? 'done' : 'pending') + '"></span>',
           '      </div>',
           '    </div>',
           '  </div>',
           '  <div class="vs-right">',
           '    <div>',
-          '      <div class="eyebrow">COREOGRAFÍA EN PLATÓ // SELECCIÓN DE DUELO <span class="desktop-only">(FLECHAS ↑ / ↓)</span></div>',
+          '      <div class="eyebrow">' + t.eyebrow + ' <span class="desktop-only">' + t.keysHint + '</span></div>',
           '      <div class="vs-selector-grid">' + buttonsHtml + '</div>',
           '    </div>',
           '    <div>',
@@ -2078,7 +2539,7 @@
           '        <span class="fighter-subtitle">' + match.id + '</span>',
           '      </div>',
           '      <div class="vs-soon-footer">',
-          '        <span>SOON</span>',
+          '        <span>' + t.soon + '</span>',
           '        <span class="status-dot ' + (isDone ? 'done' : 'pending') + '"></span>',
           '      </div>',
           '    </div>',
@@ -2104,18 +2565,20 @@
         );
 
         vsSlot.addEventListener('click', function () {
-          openLightboxFromSlot(vsSlot, 'COMBATE // ' + match.id + ' — ' + match.title);
+          openLightboxFromSlot(vsSlot, t.lightboxPrefix + ' ' + match.id + ' — ' + match.title);
         });
       }
 
       function renderSection04() {
-        const currentRef = REFERENCES[state.refIndex];
+        const t = getT().sec04;
+        const references = getReferences();
+        const currentRef = references[state.refIndex];
         const assetPath = ASSET_PATHS.references[currentRef.id] || null;
 
         function buildList(start, end) {
           let html = '';
           for (let i = start; i < end; i++) {
-            const r = REFERENCES[i];
+            const r = references[i];
             const activeClass = i === state.refIndex ? ' active' : '';
             html += [
               '<button class="ref-item' + activeClass + '" data-ref-idx="' + i + '">',
@@ -2134,11 +2597,11 @@
           '<div class="split-42-58">',
           '  <div class="ref-left border-right">',
           '    <div>',
-          '      <div class="ref-group-label">ANTECEDENTES ARTÍSTICOS (01–04)</div>',
+          '      <div class="ref-group-label">' + t.group1 + '</div>',
           '      <div class="ref-list">' + buildList(0, 4) + '</div>',
           '    </div>',
           '    <div>',
-          '      <div class="ref-group-label">REFERENTES ESTÉTICOS Y EDITORIALES (05–08)</div>',
+          '      <div class="ref-group-label">' + t.group2 + '</div>',
           '      <div class="ref-list">' + buildList(4, 8) + '</div>',
           '    </div>',
           '  </div>',
@@ -2150,12 +2613,12 @@
           '      <div class="frame-media-16-10" id="ref-main-slot"></div>',
           '    </div>',
           '    <div>',
-          '      <div class="eyebrow" style="margin-bottom:6px;">' + currentRef.group + ' // ' + currentRef.subtitle + ' <span class="desktop-only">(FLECHAS ↑ / ↓)</span></div>',
+          '      <div class="eyebrow" style="margin-bottom:6px;">' + currentRef.group + ' // ' + currentRef.subtitle + ' <span class="desktop-only">' + t.keysHint + '</span></div>',
           '      <h2 class="fighter-title" style="margin-bottom:8px;">' + currentRef.id + ' // ' + currentRef.title + '</h2>',
           '      <p class="body-copy" style="font-size:14.5px;line-height:1.48;">' + currentRef.desc + '</p>',
           '    </div>',
           '    <div class="ref-app-box">',
-          '      <div class="ref-app-label">APLICACIÓN EN KROMO</div>',
+          '      <div class="ref-app-label">' + t.appLabel + '</div>',
           '      <p class="body-copy" style="font-size:13.5px;line-height:1.42;">' + currentRef.app + '</p>',
           '    </div>',
           '  </div>',
@@ -2173,7 +2636,7 @@
           });
         });
 
-        REFERENCES.forEach(function (r, idx) {
+        references.forEach(function (r, idx) {
           const thumbSlot = document.getElementById('ref-thumb-slot-' + idx);
           if (!thumbSlot) return;
           const thumbSrc = ASSET_PATHS.references[r.id];
@@ -2186,64 +2649,39 @@
       }
 
       function renderSection05() {
+        const t = getT().sec05;
         let workspaceHtml = '';
 
         if (state.prodSubTab === 0) {
+          const estRowsHtml = t.estRows.map(function (r) {
+            return '<div class="spec-row"><div class="spec-key">' + r.key + '</div><div class="spec-val">' + r.val + '</div></div>';
+          }).join('');
+          const tecRowsHtml = t.tecRows.map(function (r) {
+            return '<div class="spec-row"><div class="spec-key">' + r.key + '</div><div class="spec-val">' + r.val + '</div></div>';
+          }).join('');
+
           workspaceHtml = [
             '<div class="grid-2-equal">',
             '  <div class="prod-col border-right">',
             '    <div>',
-            '      <div class="eyebrow">DIRECCIÓN DE ARTE // LENGUAJE VISUAL</div>',
-            '      <h2 class="fighter-title" style="margin-bottom:14px;">ASPECTOS ESTÉTICOS</h2>',
-            '      <div class="spec-table">',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">POSES Y CUERPO</div>',
-            '          <div class="spec-val">Posturas exageradas, escorzos agresivos con óptica angular y actitud desafiante inspirada en los retratos de presentación de los videojuegos de lucha.</div>',
-            '        </div>',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">ESTILISMO Y ARMAS</div>',
-            '          <div class="spec-val">Fusión de códigos de moda urbana contemporánea con armas reales o contundentes tratadas como accesorios estéticos sobre un fondo gris neutro.</div>',
-            '        </div>',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">COMBATES VS</div>',
-            '          <div class="spec-val">Composiciones dinámicas en pareja que coreografían el choque físico entre arquetipos, sustituyendo la violencia real por una puesta en escena teatral.</div>',
-            '        </div>',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">TONO EDITORIAL</div>',
-            '          <div class="spec-val">Estética brutalista y limpia inspirada en revistas independientes (032c), utilizando fondo claro mate y tipografía Space Grotesk.</div>',
-            '        </div>',
-            '      </div>',
+            '      <div class="eyebrow">' + t.estEyebrow + '</div>',
+            '      <h2 class="fighter-title" style="margin-bottom:14px;">' + t.estTitle + '</h2>',
+            '      <div class="spec-table">' + estRowsHtml + '</div>',
             '    </div>',
             '  </div>',
             '  <div class="prod-col">',
             '    <div>',
-            '      <div class="eyebrow">INFRAESTRUCTURA // HARDWARE Y SOFTWARE</div>',
-            '      <h2 class="fighter-title" style="margin-bottom:14px;">ASPECTOS TÉCNICOS</h2>',
-            '      <div class="spec-table">',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">CÁMARAS Y ÓPTICAS</div>',
-            '          <div class="spec-val">Canon EOS R10 (RF 18-150mm) / Sony A6000 (E 16-50mm)</div>',
-            '        </div>',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">ILUMINACIÓN PLATÓ</div>',
-            '          <div class="spec-val">Flashes de estudio Godox DP800IIIV y Godox DPIII-600V + difusores varios (Escuela de Arte de Murcia)</div>',
-            '        </div>',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">ATREZZO Y PROPS</div>',
-            '          <div class="spec-val">Katana, réplicas tácticas, abanico de acero, vestuario urbano Y2K y ciclorama gris neutro</div>',
-            '        </div>',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">SOFTWARE</div>',
-            '          <div class="spec-val">Adobe Lightroom (revelado), Adobe Photoshop (postproducción) y Adobe InDesign (maquetación editorial)</div>',
-            '        </div>',
-            '      </div>',
+            '      <div class="eyebrow">' + t.tecEyebrow + '</div>',
+            '      <h2 class="fighter-title" style="margin-bottom:14px;">' + t.tecTitle + '</h2>',
+            '      <div class="spec-table">' + tecRowsHtml + '</div>',
             '    </div>',
             '  </div>',
             '</div>'
           ].join('');
         } else if (state.prodSubTab === 1) {
-          const activePhase = GANTT_PHASES[state.ganttIndex];
-          const rowsHtml = GANTT_PHASES.map(function (p, idx) {
+          const ganttPhases = getGanttPhases();
+          const activePhase = ganttPhases[state.ganttIndex];
+          const rowsHtml = ganttPhases.map(function (p, idx) {
             const activeClass = idx === state.ganttIndex ? ' active' : '';
             return [
               '<div class="gantt-row' + activeClass + '" data-gantt-idx="' + idx + '">',
@@ -2261,20 +2699,19 @@
             ].join('');
           }).join('');
 
+          const monthCellsHtml = t.ganttMonths.map(function (m) {
+            return '<div>' + m + '</div>';
+          }).join('');
+
           workspaceHtml = [
             '<div class="gantt-wrapper">',
             '  <div>',
-            '    <div class="eyebrow">CRONOGRAMA DE EJECUCIÓN // CURSO 2026–2027 (TOCA CADA FASE PARA DETALLE)</div>',
+            '    <div class="eyebrow">' + t.ganttEyebrow + '</div>',
             '    <div class="gantt-scroll-wrap">',
             '      <div class="gantt-table">',
             '        <div class="gantt-header">',
-            '          <div>FASE DEL PROYECTO</div>',
-            '          <div>DIC</div>',
-            '          <div>ENE</div>',
-            '          <div>FEB</div>',
-            '          <div>MAR</div>',
-            '          <div>ABR</div>',
-            '          <div>MAY</div>',
+            '          <div>' + t.ganttPhaseCol + '</div>',
+            monthCellsHtml,
             '        </div>',
             rowsHtml,
             '      </div>',
@@ -2285,77 +2722,46 @@
             '      <div class="ref-app-label">' + activePhase.code + ' // ' + activePhase.period + '</div>',
             '      <div class="body-copy" style="font-size:14px;">' + activePhase.detail + '</div>',
             '    </div>',
-            '    <span class="hud-tag" style="flex-shrink:0;">FASE 0' + (state.ganttIndex + 1) + ' / 06</span>',
+            '    <span class="hud-tag" style="flex-shrink:0;">' + t.ganttPhasePrefix + (state.ganttIndex + 1) + ' / 06</span>',
             '  </div>',
             '</div>'
           ].join('');
         } else {
+          const budgetRowsHtml = t.budRows.map(function (b) {
+            return '<div class="budget-row"><span>' + b.label + '</span><strong>' + b.amount + '</strong></div>';
+          }).join('');
+          const colRowsHtml = t.colRows.map(function (c) {
+            return '<div class="spec-row"><div class="spec-key">' + c.key + '</div><div class="spec-val">' + c.val + '</div></div>';
+          }).join('');
+
           workspaceHtml = [
             '<div class="grid-2-equal">',
             '  <div class="prod-col border-right">',
             '    <div>',
-            '      <div class="eyebrow">RECURSOS Y COSTES ESTIMADOS // ESCUELA DE ARTE DE MURCIA</div>',
-            '      <h2 class="fighter-title" style="margin-bottom:10px;">VIABILIDAD PRESUPUESTARIA</h2>',
+            '      <div class="eyebrow">' + t.budEyebrow + '</div>',
+            '      <h2 class="fighter-title" style="margin-bottom:10px;">' + t.budTitle + '</h2>',
             '      <div class="budget-table">',
-            '        <div class="budget-row">',
-            '          <span>Cámaras Canon R10 y Sony A6000 (propiedad / préstamo)</span>',
-            '          <strong>1.700 €</strong>',
-            '        </div>',
-            '        <div class="budget-row">',
-            '          <span>Flashes Godox DP800IIIV y DPIII-600V + difusores (plató escuela)</span>',
-            '          <strong>389 € + 319 € + 150 €</strong>',
-            '        </div>',
-            '        <div class="budget-row">',
-            '          <span>Dietas por sesión de fotografía (5–10 € / sesión)</span>',
-            '          <strong>300 €</strong>',
-            '        </div>',
-            '        <div class="budget-row">',
-            '          <span>Desplazamientos (propios y de modelos)</span>',
-            '          <strong>200 € – 300 €</strong>',
-            '        </div>',
-            '        <div class="budget-row">',
-            '          <span>Impresión de la revista (prueba + 5 uds estucado mate)</span>',
-            '          <strong>100 €</strong>',
-            '        </div>',
+            budgetRowsHtml,
             '        <div class="budget-row total">',
-            '          <span>TOTAL VALORADO DE PRODUCCIÓN</span>',
-            '          <span>2.888 € – 3.188 €</span>',
+            '          <span>' + t.budTotalLabel + '</span>',
+            '          <span>' + t.budTotalAmount + '</span>',
             '        </div>',
             '      </div>',
             '    </div>',
-            '    <p class="body-copy" style="font-size:13.5px;line-height:1.45;color:var(--ink-secondary);">',
-            '      El proyecto es plenamente viable al disponer en propiedad o préstamo del grueso del equipo técnico y contar con el plató y flashes de la Escuela de Arte de Murcia, además de la colaboración no remunerada de los modelos mediante cesión de derechos; el desembolso real asumido se limita a dietas, desplazamientos e impresión del fanzine.',
-            '    </p>',
+            '    <p class="body-copy" style="font-size:13.5px;line-height:1.45;color:var(--ink-secondary);">' + t.budNote + '</p>',
             '  </div>',
             '  <div class="prod-col">',
             '    <div>',
-            '      <div class="eyebrow">CRÉDITOS Y ESPECIFICACIONES DE EDICIÓN</div>',
+            '      <div class="eyebrow">' + t.colEyebrow + '</div>',
             '      <div class="colophon-seal-wrap" style="margin-bottom:14px;">',
             '        <div class="colophon-seal-display">',
             '          <div class="kromo-seal-rotator" id="colophon-seal-slot"></div>',
             '        </div>',
             '        <div>',
-            '          <h2 class="fighter-title" style="font-size:23px;">KROMO EDICIÓN PIN</h2>',
+            '          <h2 class="fighter-title" style="font-size:23px;">' + t.colTitle + '</h2>',
             '        </div>',
             '      </div>',
-            '      <div class="spec-table">',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">AUTORÍA Y DIRECCIÓN</div>',
-            '          <div class="spec-val">Moisés Marín Acosta</div>',
-            '        </div>',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">TUTORÍA Y MARCO</div>',
-            '          <div class="spec-val">Claudia Alonso y Ricardo Cana · Proyecto Integrado — Escuela de Arte de Murcia 2026–2027</div>',
-            '        </div>',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">TIPOGRAFÍA</div>',
-            '          <div class="spec-val">Space Grotesk</div>',
-            '        </div>',
-            '        <div class="spec-row">',
-            '          <div class="spec-key">SOPORTE E IMPRESIÓN DEL DOSSIER</div>',
-            '          <div class="spec-val">Web interactiva + Dossier en A3 plegado · Impreso en Murcia en IDE Pagán — Diciembre 2026</div>',
-            '        </div>',
-            '      </div>',
+            '      <div class="spec-table">' + colRowsHtml + '</div>',
             '    </div>',
             '  </div>',
             '</div>'
@@ -2366,11 +2772,11 @@
           '<div class="prod-container">',
           '  <div class="sub-nav-bar">',
           '    <div class="sub-nav-tabs">',
-          '      <button class="sub-tab-btn' + (state.prodSubTab === 0 ? ' active' : '') + '" data-sub="0">01 FICHA TÉCNICA Y ESTÉTICA</button>',
-          '      <button class="sub-tab-btn' + (state.prodSubTab === 1 ? ' active' : '') + '" data-sub="1">02 TEMPORALIZACIÓN (DIC–MAY)</button>',
-          '      <button class="sub-tab-btn' + (state.prodSubTab === 2 ? ' active' : '') + '" data-sub="2">03 VIABILIDAD Y COLOFÓN</button>',
+          '      <button class="sub-tab-btn' + (state.prodSubTab === 0 ? ' active' : '') + '" data-sub="0">' + t.tabs[0] + '</button>',
+          '      <button class="sub-tab-btn' + (state.prodSubTab === 1 ? ' active' : '') + '" data-sub="1">' + t.tabs[1] + '</button>',
+          '      <button class="sub-tab-btn' + (state.prodSubTab === 2 ? ' active' : '') + '" data-sub="2">' + t.tabs[2] + '</button>',
           '    </div>',
-          '    <span class="brand-sub">MEMORIA DE PRODUCCIÓN // PIN</span>',
+          '    <span class="brand-sub">' + t.memSub + '</span>',
           '  </div>',
           '  <div class="prod-workspace">' + workspaceHtml + '</div>',
           '</div>'
@@ -2433,6 +2839,15 @@
         }
       }
 
+      function toggleLanguage() {
+        state.lang = state.lang === 'es' ? 'en' : 'es';
+        SoundEngine.play('select');
+        applyChromeTranslations();
+        renderCurrentTab();
+      }
+
+      document.getElementById('lang-toggle-btn').addEventListener('click', toggleLanguage);
+
       document.querySelectorAll('.nav-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
           switchTab(parseInt(btn.getAttribute('data-tab'), 10));
@@ -2445,7 +2860,8 @@
 
       document.getElementById('sfx-toggle-btn').addEventListener('click', function () {
         state.sfxEnabled = !state.sfxEnabled;
-        this.textContent = state.sfxEnabled ? 'SFX ON' : 'SFX OFF';
+        const t = getT();
+        this.textContent = state.sfxEnabled ? t.sfxOn : t.sfxOff;
         this.classList.toggle('active', state.sfxEnabled);
         if (state.sfxEnabled) {
           SoundEngine.play('toggleOn');
@@ -2462,11 +2878,14 @@
 
         if (lightboxEl.classList.contains('open')) return;
 
+        const characters = getCharacters();
+        const references = getReferences();
+
         if (e.key >= '1' && e.key <= '5') {
           switchTab(parseInt(e.key, 10) - 1);
         } else if (e.key === 'ArrowRight') {
           if (state.activeTab === 1) {
-            state.rosterIndex = (state.rosterIndex + 1) % CHARACTERS.length;
+            state.rosterIndex = (state.rosterIndex + 1) % characters.length;
             SoundEngine.play('select');
             renderSection02();
           } else if (state.activeTab === 2) {
@@ -2476,7 +2895,7 @@
           }
         } else if (e.key === 'ArrowLeft') {
           if (state.activeTab === 1) {
-            state.rosterIndex = (state.rosterIndex - 1 + CHARACTERS.length) % CHARACTERS.length;
+            state.rosterIndex = (state.rosterIndex - 1 + characters.length) % characters.length;
             SoundEngine.play('select');
             renderSection02();
           } else if (state.activeTab === 2) {
@@ -2492,7 +2911,7 @@
             renderSection03();
           } else if (state.activeTab === 3) {
             e.preventDefault();
-            state.refIndex = (state.refIndex + 1) % REFERENCES.length;
+            state.refIndex = (state.refIndex + 1) % references.length;
             SoundEngine.play('select');
             renderSection04();
           }
@@ -2504,7 +2923,7 @@
             renderSection03();
           } else if (state.activeTab === 3) {
             e.preventDefault();
-            state.refIndex = (state.refIndex - 1 + REFERENCES.length) % REFERENCES.length;
+            state.refIndex = (state.refIndex - 1 + references.length) % references.length;
             SoundEngine.play('select');
             renderSection04();
           }
@@ -2512,7 +2931,7 @@
       });
 
       // Boot application
-      renderAllSeals();
+      applyChromeTranslations();
       renderCurrentTab();
     })();
   </script>
