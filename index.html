@@ -16,6 +16,8 @@
       --studio-bg: #7D8184;
       --accent-yellow: #E5B822;
       --accent-green: #24A148;
+      --accent-red: #c85b28;
+      --btn-shadow-grey: rgb(86, 86, 86);
       --border: 1px solid #141414;
       --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'Space Mono', monospace;
@@ -58,6 +60,35 @@
       opacity: 0.03;
       background-image: radial-gradient(#141414 0.75px, transparent 0.75px);
       background-size: 4px 4px;
+    }
+
+    /* Sombra gris y animación en todos los botones */
+    button {
+      box-shadow: 3px 3px 0px var(--btn-shadow-grey);
+      transition: transform 0.08s ease, background-color 0.12s ease, color 0.12s ease, box-shadow 0.08s ease;
+    }
+
+    button:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--btn-shadow-grey);
+    }
+
+    button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--btn-shadow-grey);
+    }
+
+    /* Sombra roja solo en botones de peleadores */
+    .roster-card {
+      box-shadow: 3px 3px 0px var(--accent-red);
+    }
+
+    .roster-card:hover {
+      box-shadow: 4px 4px 0px var(--accent-red);
+    }
+
+    .roster-card:active {
+      box-shadow: 1px 1px 0px var(--accent-red);
     }
 
     /* Fixed Top Header (64px) */
