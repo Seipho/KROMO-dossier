@@ -149,6 +149,7 @@
       color: var(--ink);
       background: var(--bg-paper);
       z-index: 2;
+      transition: background-color 0.12s ease, color 0.12s ease;
     }
     .ig-half.top-left {
       clip-path: polygon(0 0, 100% 0, 0 100%);
@@ -156,14 +157,14 @@
       justify-content: flex-start;
       padding: 4px 0 0 5px;
     }
-    .ig-half.top-left:hover { background: var(--accent-yellow); color: var(--ink); }
+    .ig-half.top-left:hover { background: var(--bg-paper-muted); color: var(--ink); }
     .ig-half.bottom-right {
       clip-path: polygon(100% 0, 100% 100%, 0 100%);
       align-items: flex-end;
       justify-content: flex-end;
       padding: 0 5px 4px 0;
     }
-    .ig-half.bottom-right:hover { background: var(--bg-paper-muted); color: var(--ink); }
+    .ig-half.bottom-right:hover { background: var(--ink); color: var(--bg-paper); }
 
     @keyframes spin { to { transform: rotate(360deg); } }
     .seal-rotator {
@@ -811,10 +812,10 @@
 
     <div class="header-actions">
       <div class="ig-split-box" aria-label="Perfiles de Instagram">
-        <a class="ig-half top-left" id="ig-personal-btn" href="https://www.instagram.com/sei.pho_/" target="_blank" rel="noopener noreferrer">@SEI.PHO_</a>
-        <a class="ig-half bottom-right" id="ig-kromo-btn" href="https://www.instagram.com/kromo.studi0?bqrl=ajl3aXE3bzN5a2Ro" target="_blank" rel="noopener noreferrer">@KROMO.STUDI0</a>
+        <a class="ig-half top-left" id="ig-personal-btn" href="https://www.instagram.com/sei.pho_/" target="_blank" rel="noopener noreferrer" title="Abrir Instagram personal @sei.pho_">@SEI.PHO_</a>
+        <a class="ig-half bottom-right" id="ig-kromo-btn" href="https://www.instagram.com/kromo.studi0?bqrl=ajl3aXE3bzN5a2Ro" target="_blank" rel="noopener noreferrer" title="Abrir Instagram KROMO @kromo.studi0">@KROMO.STUDI0</a>
       </div>
-      <button type="button" class="mono-btn lang-btn" id="lang-toggle-btn" aria-pressed="false" title="Switch language ES / EN">ES / EN</button>
+      <button type="button" class="mono-btn lang-btn" id="lang-toggle-btn" aria-pressed="false" title="Cambiar idioma ES / EN">ES / EN</button>
       <button type="button" class="mono-btn sfx-btn active" id="sfx-toggle-btn" aria-pressed="true">SFX ON</button>
       <div class="header-seal"><div class="seal-rotator" id="header-seal-slot"></div></div>
     </div>
