@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KROMO — Dossier Interactivo PIN</title>
+  <link id="favicon-main" rel="icon" type="image/png" href="recursos/sello_kromo.png" />
+  <link id="favicon-shortcut" rel="shortcut icon" href="recursos/sello_kromo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
@@ -1128,15 +1130,67 @@
       const ganttPhases = () => GANTT_I18N[state.lang];
       const isMobile = () => window.innerWidth <= 900;
 
+      // =====================================================================
+      // FAVICON DINÁMICO DEL SELLO (ADAPTADO A MODO CLARO / OSCURO)
+      // =====================================================================
+      function setupFavicon() {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const size = 64;
+            const c = document.createElement('canvas');
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(img, 0, 0, size, size);
+
+            const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (isDark) {
+              const data = ctx.getImageData(0, 0, size, size);
+              const px = data.data;
+              for (let i = 0; i < px.length; i += 4) {
+                if (px[i + 3] > 20) {
+                  px[i] = 232;
+                  px[i + 1] = 232;
+                  px[i + 2] = 225;
+                }
+              }
+              ctx.putImageData(data, 0, 0);
+            }
+
+            const url = c.toDataURL('image/png');
+            const mainIcon = $('#favicon-main');
+            const shortIcon = $('#favicon-shortcut');
+            if (mainIcon) mainIcon.href = url;
+            if (shortIcon) shortIcon.href = url;
+          } catch {}
+        };
+        img.src = encodeURI(ASSET_PATHS.seal);
+      }
+
+      setupFavicon();
+      if (window.matchMedia) {
+        try {
+          window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setupFavicon);
+        } catch {}
+      }
+
+      // =====================================================================
+      // MOTOR DE SONIDO (ARRANQUE INMEDIATO + DESBLOQUEO SIN CLIC)
+      // =====================================================================
       const SoundEngine = {
         ctx: null,
         lastHover: 0,
+        booted: false,
         init() {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!this.ctx && AudioCtx) this.ctx = new AudioCtx();
-          if (this.ctx?.state === 'suspended') this.ctx.resume();
+          if (this.ctx?.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
         },
         tone(type, freq, endFreq, dur, vol, delay = 0) {
+          if (!this.ctx || this.ctx.state !== 'running') return;
           const t = this.ctx.currentTime + delay;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
@@ -1154,7 +1208,7 @@
           if (!state.sfxEnabled && type !== 'toggleOn') return;
           try {
             this.init();
-            if (!this.ctx) return;
+            if (!this.ctx || this.ctx.state !== 'running') return;
             if (type === 'hover') {
               const now = this.ctx.currentTime;
               if (now - this.lastHover < 0.045) return;
@@ -1172,11 +1226,32 @@
         }
       };
 
-      document.addEventListener('pointerdown', () => {
-        if (state.sfxEnabled) {
-          try { SoundEngine.init(); } catch {}
+      SoundEngine.init();
+
+      const unlockAudio = () => {
+        if (!state.sfxEnabled) return;
+        SoundEngine.init();
+        if (SoundEngine.ctx?.state === 'running') {
+          if (!SoundEngine.booted) {
+            SoundEngine.booted = true;
+            SoundEngine.play('toggleOn');
+          }
+          document.removeEventListener('mousemove', unlockAudio);
+          document.removeEventListener('pointermove', unlockAudio);
+          document.removeEventListener('keydown', unlockAudio);
+          document.removeEventListener('pointerdown', unlockAudio);
+          document.removeEventListener('touchstart', unlockAudio);
         }
-      }, { passive: true });
+      };
+
+      // Si el navegador ya permite audio sin gesto previo, suena al instante
+      setTimeout(unlockAudio, 60);
+
+      document.addEventListener('mousemove', unlockAudio, { passive: true });
+      document.addEventListener('pointermove', unlockAudio, { passive: true });
+      document.addEventListener('keydown', unlockAudio, { passive: true });
+      document.addEventListener('pointerdown', unlockAudio, { passive: true });
+      document.addEventListener('touchstart', unlockAudio, { passive: true });
 
       function paintBackdrop(ctx, w, h) {
         const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
