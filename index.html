@@ -21,8 +21,30 @@
       --accent-red: #C82828;
       --btn-shadow: rgb(86, 86, 86);
       --border: 1px solid #141414;
+      --grain-dot: #141414;
+      --studio-grad-inner: #8D9194;
+      --studio-grad-outer: #6E7275;
+      --gantt-active-row: #DCDCD2;
+      --ig-kromo-hover-bg: #141414;
+      --ig-kromo-hover-fg: #E8E8E1;
       --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'Space Mono', monospace;
+    }
+
+    body.theme-dark {
+      --bg-paper: #141414;
+      --bg-paper-muted: #1E1E1C;
+      --ink: #E8E8E1;
+      --ink-secondary: #A6A69E;
+      --studio-bg: #2A2C2E;
+      --btn-shadow: rgb(0, 0, 0);
+      --border: 1px solid #E8E8E1;
+      --grain-dot: #E8E8E1;
+      --studio-grad-inner: #323538;
+      --studio-grad-outer: #1B1D1F;
+      --gantt-active-row: #282825;
+      --ig-kromo-hover-bg: #E8E8E1;
+      --ig-kromo-hover-fg: #141414;
     }
 
     *, *::before, *::after {
@@ -51,8 +73,8 @@
       inset: 0;
       pointer-events: none;
       z-index: 4000;
-      opacity: 0.03;
-      background-image: radial-gradient(#141414 0.75px, transparent 0.75px);
+      opacity: 0.035;
+      background-image: radial-gradient(var(--grain-dot) 0.75px, transparent 0.75px);
       background-size: 4px 4px;
     }
 
@@ -118,7 +140,7 @@
     .sub-tab-btn { font-size: 11px; padding: 7px 14px; }
     .hud-btn { font-size: 10.5px; padding: 4px 9px; }
     .hud-btn:hover:not(.active):not(:disabled) { background: var(--bg-paper-muted); color: var(--ink); }
-    .sfx-btn, .lang-btn { font-size: 11px; padding: 9px 11px; }
+    .sfx-btn, .lang-btn, .theme-btn { font-size: 11px; padding: 9px 11px; }
 
     .header-actions { display: flex; align-items: center; gap: 8px; }
 
@@ -159,14 +181,20 @@
       justify-content: flex-start;
       padding: 4px 0 0 5px;
     }
-    .ig-half.top-left:hover { background: var(--bg-paper-muted); color: var(--ink); }
+    .ig-half.top-left:hover {
+      background: var(--accent-yellow);
+      color: #141414;
+    }
     .ig-half.bottom-right {
       clip-path: polygon(100% 0, 100% 100%, 0 100%);
       align-items: flex-end;
       justify-content: flex-end;
       padding: 0 5px 4px 0;
     }
-    .ig-half.bottom-right:hover { background: var(--ink); color: var(--bg-paper); }
+    .ig-half.bottom-right:hover {
+      background: var(--ig-kromo-hover-bg);
+      color: var(--ig-kromo-hover-fg);
+    }
 
     @keyframes spin { to { transform: rotate(360deg); } }
     .seal-rotator {
@@ -180,6 +208,8 @@
       cursor: inherit;
     }
     .seal-rotator img { width: 100%; height: 100%; object-fit: contain; border-radius: 50% !important; cursor: inherit; }
+    body.theme-dark .seal-rotator img { filter: invert(1) contrast(1.1); }
+    body.theme-dark .statement-logo-img { filter: invert(1); }
     .header-seal { width: 40px; height: 40px; }
     .credits-seal-btn, .credits-seal-btn:hover, .credits-seal-btn:active {
       width: 100px;
@@ -195,7 +225,7 @@
       justify-content: center;
     }
 
-    @media (max-width: 1320px) and (min-width: 901px) {
+    @media (max-width: 1380px) and (min-width: 901px) {
       #top-header { padding: 0 16px; }
       .main-nav { position: static; left: auto; transform: none; gap: 4px; }
       .nav-btn { padding: 8px 10px; font-size: 10px; }
@@ -218,7 +248,7 @@
     }
 
     .studio-column {
-      background: radial-gradient(circle at 50% 45%, #8D9194 0%, #6E7275 100%);
+      background: radial-gradient(circle at 50% 45%, var(--studio-grad-inner) 0%, var(--studio-grad-outer) 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -232,7 +262,7 @@
       max-width: calc((100vh - 220px) * 1.6);
       border: var(--border);
       background: var(--bg-paper);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     }
 
     .frame-top-bar, .frame-bottom-bar {
@@ -247,7 +277,7 @@
     .frame-top-bar { height: 36px; border-bottom: var(--border); }
     .frame-bottom-bar { height: 34px; border-top: var(--border); font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; }
 
-    .frame-media-16-10 { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #7D8184; }
+    .frame-media-16-10 { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: var(--studio-bg); }
     .frame-media-16-10.zoomable { cursor: zoom-in; }
     .frame-media-16-10 canvas, .frame-media-16-10 img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
@@ -265,18 +295,18 @@
       padding: 18px;
       overflow-y: auto;
     }
-    .lightbox-overlay { background: rgba(20, 20, 20, 0.92); z-index: 5000; padding: 28px; }
-    .fight-modal-overlay { background: rgba(20, 20, 20, 0.94); z-index: 6000; }
+    .lightbox-overlay { background: rgba(10, 10, 10, 0.92); z-index: 5000; padding: 28px; }
+    .fight-modal-overlay { background: rgba(10, 10, 10, 0.94); z-index: 6000; }
     .lightbox-overlay.open, .fight-modal-overlay.open { display: flex; }
 
     .lightbox-box {
       width: 100%;
       max-width: min(92vw, calc((100vh - 96px) * 1.6));
-      border: 1px solid var(--bg-paper);
+      border: 1px solid var(--ink);
       background: var(--bg-paper);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
-    .lightbox-media { position: relative; width: 100%; aspect-ratio: 16 / 10; background: #7D8184; overflow: hidden; }
+    .lightbox-media { position: relative; width: 100%; aspect-ratio: 16 / 10; background: var(--studio-bg); overflow: hidden; }
     .lightbox-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     .arena-wrapper { width: 100%; max-width: 940px; border: var(--border); background: var(--bg-paper); box-shadow: 5px 5px 0 var(--btn-shadow); }
@@ -310,13 +340,13 @@
       box-shadow: 2px 2px 0 var(--btn-shadow);
     }
     .fight-btn:hover { background: var(--bg-paper-muted); color: var(--ink); }
-    .fight-btn.active { background: var(--accent-yellow); color: var(--ink); }
+    .fight-btn.active { background: var(--accent-yellow); color: #141414; }
 
     .char-select-screen {
       width: 100%;
       aspect-ratio: 16 / 10;
       background: radial-gradient(circle at 50% 40%, #26282B 0%, #141414 100%);
-      color: var(--bg-paper);
+      color: #E8E8E1;
       padding: 20px 24px;
       display: flex;
       flex-direction: column;
@@ -345,9 +375,9 @@
     .char-select-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
 
     .char-slot-btn {
-      border: 1px solid var(--bg-paper);
+      border: 1px solid #E8E8E1;
       background: #1C1E21;
-      color: var(--bg-paper);
+      color: #E8E8E1;
       padding: 12px 14px;
       text-align: left;
       cursor: pointer;
@@ -355,7 +385,7 @@
       flex-direction: column;
       gap: 4px;
     }
-    .char-slot-btn.selected { background: var(--accent-yellow); color: var(--ink); border-color: var(--accent-yellow); }
+    .char-slot-btn.selected { background: var(--accent-yellow); color: #141414; border-color: var(--accent-yellow); }
     .char-slot-btn.locked, .char-slot-btn:disabled {
       opacity: 0.42;
       border-style: dashed;
@@ -381,7 +411,7 @@
     .beta-banner {
       border: 1px solid rgba(232, 232, 225, 0.35);
       background: rgba(232, 232, 225, 0.06);
-      color: var(--bg-paper);
+      color: #E8E8E1;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 700;
@@ -487,7 +517,7 @@
       padding: 0 20px;
       cursor: pointer;
     }
-    .cta-bar-btn:hover { background: var(--accent-yellow); color: var(--ink); }
+    .cta-bar-btn:hover { background: var(--accent-yellow); color: #141414; }
 
     .roster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .roster-card {
@@ -593,7 +623,7 @@
     .ref-item:hover { border-color: var(--ink); background: var(--bg-paper-muted); color: var(--ink); }
     .ref-item.active { background: var(--ink); color: var(--bg-paper); border-color: var(--ink); }
 
-    .ref-thumb-16-10 { width: 56px; height: 35px; aspect-ratio: 16 / 10; border: var(--border); flex-shrink: 0; background: #222; object-fit: cover; display: block; }
+    .ref-thumb-16-10 { width: 56px; height: 35px; aspect-ratio: 16 / 10; border: var(--border); flex-shrink: 0; background: var(--studio-bg); object-fit: cover; display: block; }
     .ref-item.active .ref-thumb-16-10 { border-color: var(--bg-paper); }
     .ref-item-meta { display: flex; flex-direction: column; overflow: hidden; }
     .ref-item-title { font-family: var(--font-mono); font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -632,7 +662,7 @@
 
     .gantt-row { display: grid; grid-template-columns: 32% 68%; border-bottom: var(--border); cursor: pointer; background: var(--bg-paper); }
     .gantt-row:hover { background: var(--bg-paper-muted); }
-    .gantt-row.active { background: #DCDCD2; }
+    .gantt-row.active { background: var(--gantt-active-row); }
     .gantt-phase-cell { padding: 12px 14px; border-right: var(--border); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; display: flex; align-items: center; background: inherit; }
     .gantt-track-cell { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); height: 42px; }
     .gantt-month-grid { border-right: var(--border); height: 100%; }
@@ -656,7 +686,7 @@
       .header-actions { order: 2; gap: 6px; flex-wrap: wrap; }
       .ig-split-box { width: 124px; height: 31px; }
       .ig-half { font-size: 8px; }
-      .sfx-btn, .lang-btn { padding: 7px 9px; font-size: 10px; }
+      .sfx-btn, .lang-btn, .theme-btn { padding: 7px 9px; font-size: 10px; }
       .header-seal { width: 34px; height: 34px; }
 
       .main-nav {
@@ -705,7 +735,7 @@
       .gantt-header > div:first-child, .gantt-phase-cell { position: sticky; left: 0; z-index: 3; }
       .gantt-header > div:first-child { z-index: 4; background: var(--ink); }
       .gantt-phase-cell { background: var(--bg-paper); font-size: 10.5px; padding: 10px; }
-      .gantt-row.active .gantt-phase-cell { background: #DCDCD2; }
+      .gantt-row.active .gantt-phase-cell { background: var(--gantt-active-row); }
       .gantt-summary-bar { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
       .credits-seal-btn, .credits-seal-btn:hover, .credits-seal-btn:active { width: 74px; height: 74px; }
 
@@ -761,7 +791,7 @@
         <div>
           <div class="char-select-header">
             <h2 class="char-select-title">CHARACTER SELECT</h2>
-            <span class="hud-tag" style="color:var(--bg-paper);">P1: <span id="selected-p1-label">01 // UNNAMED</span></span>
+            <span class="hud-tag" style="color:#E8E8E1;">P1: <span id="selected-p1-label">01 // UNNAMED</span></span>
           </div>
           <div class="char-select-grid" id="char-select-grid"></div>
         </div>
@@ -772,7 +802,7 @@
         </div>
 
         <div class="char-select-footer">
-          <span class="hud-tag" style="color:var(--bg-paper);">SOLO KRM-01 DISPONIBLE EN BETA</span>
+          <span class="hud-tag" style="color:#E8E8E1;">SOLO KRM-01 DISPONIBLE EN BETA</span>
           <button type="button" class="fight-btn active" id="btn-start-fight">[ENTRAR A PELEA →]</button>
         </div>
       </div>
@@ -817,6 +847,7 @@
         <a class="ig-half top-left" id="ig-personal-btn" href="https://www.instagram.com/sei.pho_/" target="_blank" rel="noopener noreferrer" title="Abrir Instagram personal @sei.pho_">@SEI.PHO_</a>
         <a class="ig-half bottom-right" id="ig-kromo-btn" href="https://www.instagram.com/kromo.studi0?bqrl=ajl3aXE3bzN5a2Ro" target="_blank" rel="noopener noreferrer" title="Abrir Instagram KROMO @kromo.studi0">@KROMO.STUDI0</a>
       </div>
+      <button type="button" class="mono-btn theme-btn" id="theme-toggle-btn" aria-pressed="false" title="Cambiar tema claro / oscuro">OSCURO</button>
       <button type="button" class="mono-btn lang-btn" id="lang-toggle-btn" aria-pressed="false" title="Cambiar idioma ES / EN">ES / EN</button>
       <button type="button" class="mono-btn sfx-btn active" id="sfx-toggle-btn" aria-pressed="true">SFX ON</button>
       <div class="header-seal"><div class="seal-rotator" id="header-seal-slot"></div></div>
@@ -864,6 +895,7 @@
 
       const state = {
         lang: 'es',
+        darkTheme: false,
         activeTab: 0,
         rosterIndex: 0,
         rosterPose: 'splash',
@@ -887,6 +919,9 @@
           nav: ['01 PROYECTO', '02 ROSTER (06)', '03 COMBATES VS', '04 REFERENTES', '05 PRODUCCIÓN'],
           igPersonalTitle: 'Abrir Instagram personal @sei.pho_',
           igKromoTitle: 'Abrir Instagram KROMO @kromo.studi0',
+          themeBtnTitle: 'Cambiar tema claro / oscuro',
+          themeDarkLabel: 'CLARO',
+          themeLightLabel: 'OSCURO',
           langBtnTitle: 'Cambiar idioma ES / EN',
           sfxOn: 'SFX ON', sfxOff: 'SFX OFF',
           sealAlt: 'Logo KROMO',
@@ -974,6 +1009,9 @@
           nav: ['01 PROJECT', '02 ROSTER (06)', '03 VS MATCHES', '04 REFERENCES', '05 PRODUCTION'],
           igPersonalTitle: 'Open personal Instagram @sei.pho_',
           igKromoTitle: 'Open KROMO Instagram @kromo.studi0',
+          themeBtnTitle: 'Switch light / dark theme',
+          themeDarkLabel: 'LIGHT',
+          themeLightLabel: 'DARK',
           langBtnTitle: 'Switch language ES / EN',
           sfxOn: 'SFX ON', sfxOff: 'SFX OFF',
           sealAlt: 'KROMO Seal',
@@ -1094,8 +1132,8 @@
         en: [
           { id: '01', group: 'ANTECEDENT', title: 'JOSEPH DELAPPE', subtitle: 'Elegy: GTA USA Gun Homicides', desc: 'Recreates and streams real US gun homicides inside GTA V, contrasting the statistical, playful detachment of the game with real-world violence.', app: 'Serves as a critical foundation to question how video game interfaces numb our perception of weaponry.' },
           { id: '02', group: 'ANTECEDENT', title: 'KENNETH ANDERSON', subtitle: 'Glamcult Magazine Identity', desc: 'Editorial series building sharply defined archetypal portraits in the studio, then having them interact and clash as a living catalogue.', app: 'Defines KROMO’s core methodology: creating individual archetype portraits in the studio and pairing them in combat scenes.' },
-          { id: '03', group: 'ANTECEDENT', title: 'MARCO BRAMBILLA', subtitle: 'Civilization', desc: 'Compiles and recontextualizes iconic violence, shootouts and duels from Hollywood cinema to show how repetition turns brutality into sheer spectacle.', app: 'Underpins the idea of aesthetic repetition and accumulation of action tropes stripped of real consequences.' },
-          { id: '04', group: 'ANTECEDENT', title: 'NADIA LEE COHEN', subtitle: 'Hello My Name Is', desc: 'Hyper-stylized fictional characters in iconic poses that function almost like a character-select lineup with their own identity and micro-story.', app: 'Inspires character cards with a distinct name, fixed wardrobe and a micro-lore summarizing their role.' },
+          { id: '03', group: 'ANTECEDENTE', title: 'MARCO BRAMBILLA', subtitle: 'Civilization', desc: 'Compiles and recontextualizes iconic violence, shootouts and duels from Hollywood cinema to show how repetition turns brutality into sheer spectacle.', app: 'Underpins the idea of aesthetic repetition and accumulation of action tropes stripped of real consequences.' },
+          { id: '04', group: 'ANTECEDENTE', title: 'NADIA LEE COHEN', subtitle: 'Hello My Name Is', desc: 'Hyper-stylized fictional characters in iconic poses that function almost like a character-select lineup with their own identity and micro-story.', app: 'Inspires character cards with a distinct name, fixed wardrobe and a micro-lore summarizing their role.' },
           { id: '05', group: 'REFERENCE', title: 'FIGHTERS ARCADE', subtitle: 'Tekken 8, Street Fighter, Guilty Gear', desc: 'The visual architecture of character select rosters, presentation splash arts defining each fighter in a single pose, and exaggerated body language.', app: 'Provides the selectable roster structure, presentation poses and VS match format.' },
           { id: '06', group: 'REFERENCE', title: 'ACTION CINEMA', subtitle: 'Kill Bill, John Wick', desc: 'Combat choreography treated as dance or fashion, where wardrobe carries as much weight as the weapon (yellow jacket, black tailoring, katana).', app: 'Guides wardrobe art direction and theatrical weapon choreography as fashion accessories.' },
           { id: '07', group: 'REFERENCE', title: 'BRUTALIST EDITORIAL DESIGN', subtitle: '032c, Mike Meiré', desc: 'Visible raw grids, high-impact geometric typefaces and HUD-like spec blocks set on matte paper.', app: 'Shapes the layout of both the fanzine and this dossier: #E8E8E1 paper, 1px rules and Space Grotesk type.' },
@@ -1131,7 +1169,7 @@
       const isMobile = () => window.innerWidth <= 900;
 
       // =====================================================================
-      // FAVICON DINÁMICO DEL SELLO (ADAPTADO A MODO CLARO / OSCURO)
+      // FAVICON DINÁMICO DEL SELLO (SINCRONIZADO CON TEMA CLARO / OSCURO)
       // =====================================================================
       function setupFavicon() {
         const img = new Image();
@@ -1144,8 +1182,7 @@
             const ctx = c.getContext('2d');
             ctx.drawImage(img, 0, 0, size, size);
 
-            const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (isDark) {
+            if (state.darkTheme) {
               const data = ctx.getImageData(0, 0, size, size);
               const px = data.data;
               for (let i = 0; i < px.length; i += 4) {
@@ -1168,26 +1205,31 @@
         img.src = encodeURI(ASSET_PATHS.seal);
       }
 
-      setupFavicon();
-      if (window.matchMedia) {
-        try {
-          window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setupFavicon);
-        } catch {}
+      function applyTheme() {
+        document.body.classList.toggle('theme-dark', state.darkTheme);
+        const btn = $('#theme-toggle-btn');
+        if (btn) {
+          btn.textContent = state.darkTheme ? T().themeDarkLabel : T().themeLightLabel;
+          btn.classList.toggle('active', state.darkTheme);
+          btn.setAttribute('aria-pressed', String(state.darkTheme));
+          btn.title = T().themeBtnTitle;
+        }
+        setupFavicon();
       }
 
       // =====================================================================
-      // MOTOR DE SONIDO (ARRANQUE INMEDIATO + DESBLOQUEO SIN CLIC)
+      // MOTOR DE SONIDO (SE ACTIVA AL PULSAR / INTERACTUAR)
       // =====================================================================
       const SoundEngine = {
         ctx: null,
         lastHover: 0,
-        booted: false,
-        init() {
+        ensureCtx() {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!this.ctx && AudioCtx) this.ctx = new AudioCtx();
           if (this.ctx?.state === 'suspended') {
             this.ctx.resume().catch(() => {});
           }
+          return Boolean(this.ctx && this.ctx.state === 'running');
         },
         tone(type, freq, endFreq, dur, vol, delay = 0) {
           if (!this.ctx || this.ctx.state !== 'running') return;
@@ -1207,8 +1249,7 @@
         play(type) {
           if (!state.sfxEnabled && type !== 'toggleOn') return;
           try {
-            this.init();
-            if (!this.ctx || this.ctx.state !== 'running') return;
+            if (!this.ensureCtx()) return;
             if (type === 'hover') {
               const now = this.ctx.currentTime;
               if (now - this.lastHover < 0.045) return;
@@ -1226,41 +1267,20 @@
         }
       };
 
-      SoundEngine.init();
-
-      const unlockAudio = () => {
-        if (!state.sfxEnabled) return;
-        SoundEngine.init();
-        if (SoundEngine.ctx?.state === 'running') {
-          if (!SoundEngine.booted) {
-            SoundEngine.booted = true;
-            SoundEngine.play('toggleOn');
-          }
-          document.removeEventListener('mousemove', unlockAudio);
-          document.removeEventListener('pointermove', unlockAudio);
-          document.removeEventListener('keydown', unlockAudio);
-          document.removeEventListener('pointerdown', unlockAudio);
-          document.removeEventListener('touchstart', unlockAudio);
-        }
-      };
-
-      // Si el navegador ya permite audio sin gesto previo, suena al instante
-      setTimeout(unlockAudio, 60);
-
-      document.addEventListener('mousemove', unlockAudio, { passive: true });
-      document.addEventListener('pointermove', unlockAudio, { passive: true });
-      document.addEventListener('keydown', unlockAudio, { passive: true });
-      document.addEventListener('pointerdown', unlockAudio, { passive: true });
-      document.addEventListener('touchstart', unlockAudio, { passive: true });
-
       function paintBackdrop(ctx, w, h) {
         const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
-        g.addColorStop(0, '#9A9EA1');
-        g.addColorStop(0.65, '#7D8184');
-        g.addColorStop(1, '#5D6164');
+        if (state.darkTheme) {
+          g.addColorStop(0, '#36393C');
+          g.addColorStop(0.65, '#252729');
+          g.addColorStop(1, '#161718');
+        } else {
+          g.addColorStop(0, '#9A9EA1');
+          g.addColorStop(0.65, '#7D8184');
+          g.addColorStop(1, '#5D6164');
+        }
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = 'rgba(20, 20, 20, 0.12)';
+        ctx.fillStyle = state.darkTheme ? 'rgba(232, 232, 225, 0.08)' : 'rgba(20, 20, 20, 0.12)';
         ctx.fillRect(0, h - 34, w, 34);
       }
 
@@ -1269,9 +1289,9 @@
         ctx.font = `700 ${size}px "Space Grotesk", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillStyle = 'rgba(232, 232, 225, 0.22)';
+        ctx.fillStyle = state.darkTheme ? 'rgba(232, 232, 225, 0.12)' : 'rgba(232, 232, 225, 0.22)';
         ctx.fillText('?', cx + 8, cy + 8);
-        ctx.fillStyle = '#141414';
+        ctx.fillStyle = state.darkTheme ? '#E8E8E1' : '#141414';
         ctx.fillText('?', cx, cy);
         ctx.restore();
       }
@@ -1291,7 +1311,7 @@
 
       function drawFighterMark(ctx, w, h) { paintMark(ctx, w * 0.5, h * 0.51, 380); }
       function drawVsArena(ctx, w, h) {
-        ctx.strokeStyle = '#141414';
+        ctx.strokeStyle = state.darkTheme ? '#E8E8E1' : '#141414';
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(w * 0.5, 0);
@@ -1905,9 +1925,9 @@
           if (shakeTimer > 0) gctx.translate((Math.random() - 0.5) * shakeIntensity * 2, (Math.random() - 0.5) * shakeIntensity * 2);
 
           paintBackdrop(gctx, W, H);
-          gctx.fillStyle = '#5A5E61';
+          gctx.fillStyle = state.darkTheme ? '#1A1C1E' : '#5A5E61';
           gctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
-          gctx.strokeStyle = '#141414';
+          gctx.strokeStyle = state.darkTheme ? '#E8E8E1' : '#141414';
           gctx.lineWidth = 2;
           gctx.beginPath();
           gctx.moveTo(0, FLOOR_Y);
@@ -1919,7 +1939,7 @@
           drawGauge(W - 270, 32, 240, 16, p2.hp / p2.maxHp, 'P2 // KRM-02', p2.hp > 40 ? '#24A148' : (p2.hp > 20 ? '#E5B822' : '#C82828'));
           drawGauge(W - 200, 66, 170, 9, p2.meter / p2.maxMeter, `SÚPER ${Math.floor(p2.meter)}%`, p2.meter >= 100 ? '#E5B822' : '#1D8FE1');
 
-          gctx.fillStyle = '#141414';
+          gctx.fillStyle = state.darkTheme ? '#E8E8E1' : '#141414';
           gctx.font = '700 16px "Space Grotesk", sans-serif';
           gctx.textAlign = 'center';
           gctx.fillText('VS', W * 0.5, 44);
@@ -2417,6 +2437,7 @@
         $('#footer-school').textContent = t.footerSchool;
         $('#footer-keys-desktop').textContent = t.footerKeysDesktop;
         $('#footer-keys-mobile').textContent = t.footerKeysMobile;
+        applyTheme();
         renderSeals();
       }
 
@@ -2441,6 +2462,12 @@
 
       bindActivate($('#brand-home-btn'), () => switchTab(0));
       $$('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(+b.dataset.tab)));
+      $('#theme-toggle-btn').addEventListener('click', () => {
+        state.darkTheme = !state.darkTheme;
+        SoundEngine.play('select');
+        applyTheme();
+        renderTab();
+      });
       $('#lang-toggle-btn').addEventListener('click', () => {
         state.lang = state.lang === 'es' ? 'en' : 'es';
         SoundEngine.play('select');
