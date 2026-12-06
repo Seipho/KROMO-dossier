@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KROMO — Dossier Interactivo PIN</title>
   <link id="favicon-main" rel="icon" type="image/png" href="recursos/sello_kromo.png" />
-  <link id="favicon-shortcut" rel="shortcut icon" href="recursos/sello_kromo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
@@ -37,7 +36,7 @@
       --ink: #E8E8E1;
       --ink-secondary: #A6A69E;
       --studio-bg: #2A2C2E;
-      --btn-shadow: rgb(0, 0, 0);
+      --btn-shadow: rgb(90, 90, 90);
       --border: 1px solid #E8E8E1;
       --grain-dot: #E8E8E1;
       --studio-grad-inner: #323538;
@@ -47,12 +46,7 @@
       --ig-kromo-hover-fg: #141414;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      border-radius: 0 !important;
-      margin: 0;
-      padding: 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; border-radius: 0; margin: 0; padding: 0; }
 
     html, body {
       width: 100vw;
@@ -66,6 +60,7 @@
     }
 
     body { display: flex; flex-direction: column; justify-content: space-between; }
+    body.page-hidden .seal-rotator { animation-play-state: paused; }
     .mobile-only { display: none; }
 
     .paper-grain {
@@ -78,19 +73,19 @@
       background-size: 4px 4px;
     }
 
-    button, .ig-split-box {
+    button:not(.credits-seal-btn), .ig-split-box {
       box-shadow: 3px 3px 0 var(--btn-shadow);
-      transition: transform 0.08s ease, background-color 0.12s ease, color 0.12s ease, box-shadow 0.08s ease;
+      transition: transform 0.08s ease, background-color 0.12s ease, color 0.12s ease;
     }
-    button:hover:not(:disabled), .ig-split-box:hover {
+    button:not(.credits-seal-btn):hover:not(:disabled), .ig-split-box:hover {
       transform: translate(-1px, -1px);
       box-shadow: 4px 4px 0 var(--btn-shadow);
     }
-    button:active:not(:disabled), .ig-split-box:active {
+    button:not(.credits-seal-btn):active:not(:disabled), .ig-split-box:active {
       transform: translate(2px, 2px);
       box-shadow: 1px 1px 0 var(--btn-shadow);
     }
-    button:focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
+    button:not(.credits-seal-btn):focus-visible, a:focus-visible, [tabindex="0"]:focus-visible {
       outline: 2px solid var(--ink);
       outline-offset: 2px;
     }
@@ -105,19 +100,8 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .mono-btn:hover:not(:disabled),
-    .mono-btn:active:not(:disabled) {
-      background: var(--bg-paper-muted);
-      color: var(--ink);
-    }
-    .mono-btn.active {
-      background: var(--ink);
-      color: var(--bg-paper);
-    }
-    .mono-btn.active:hover:not(:disabled) {
-      background: var(--ink);
-      color: var(--bg-paper);
-    }
+    .mono-btn:hover:not(:disabled), .mono-btn:active:not(:disabled) { background: var(--bg-paper-muted); color: var(--ink); }
+    .mono-btn.active, .mono-btn.active:hover:not(:disabled) { background: var(--ink); color: var(--bg-paper); }
 
     #top-header {
       position: relative;
@@ -136,11 +120,11 @@
     .brand-sub { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--ink-secondary); letter-spacing: 0.03em; }
 
     .main-nav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
-    .nav-btn { font-size: 11px; padding: 9px 14px; }
+    .nav-btn, .sfx-btn, .lang-btn, .theme-btn { font-size: 11px; padding: 9px 11px; }
+    .nav-btn { padding: 9px 14px; }
     .sub-tab-btn { font-size: 11px; padding: 7px 14px; }
     .hud-btn { font-size: 10.5px; padding: 4px 9px; }
     .hud-btn:hover:not(.active):not(:disabled) { background: var(--bg-paper-muted); color: var(--ink); }
-    .sfx-btn, .lang-btn, .theme-btn { font-size: 11px; padding: 9px 11px; }
 
     .header-actions { display: flex; align-items: center; gap: 8px; }
 
@@ -181,45 +165,46 @@
       justify-content: flex-start;
       padding: 4px 0 0 5px;
     }
-    .ig-half.top-left:hover {
-      background: var(--accent-yellow);
-      color: #141414;
-    }
+    .ig-half.top-left:hover { background: var(--accent-yellow); color: #141414; }
     .ig-half.bottom-right {
       clip-path: polygon(100% 0, 100% 100%, 0 100%);
       align-items: flex-end;
       justify-content: flex-end;
       padding: 0 5px 4px 0;
     }
-    .ig-half.bottom-right:hover {
-      background: var(--ig-kromo-hover-bg);
-      color: var(--ig-kromo-hover-fg);
-    }
+    .ig-half.bottom-right:hover { background: var(--ig-kromo-hover-bg); color: var(--ig-kromo-hover-fg); }
 
     @keyframes spin { to { transform: rotate(360deg); } }
     .seal-rotator {
       width: 100%;
       height: 100%;
       animation: spin 18s linear infinite;
+      will-change: transform;
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
       cursor: inherit;
     }
-    .seal-rotator img { width: 100%; height: 100%; object-fit: contain; border-radius: 50% !important; cursor: inherit; }
+    .seal-rotator img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; cursor: inherit; }
     body.theme-dark .seal-rotator img { filter: invert(1) contrast(1.1); }
     body.theme-dark .statement-logo-img { filter: invert(1); }
     .header-seal { width: 40px; height: 40px; }
-    .credits-seal-btn, .credits-seal-btn:hover, .credits-seal-btn:active {
+
+    .credits-seal-btn,
+    .credits-seal-btn:hover,
+    .credits-seal-btn:active,
+    .credits-seal-btn:focus,
+    .credits-seal-btn:focus-visible {
       width: 100px;
       height: 100px;
       flex-shrink: 0;
       background: transparent;
       border: none;
-      box-shadow: none !important;
-      transform: none !important;
-      cursor: default !important;
+      outline: none;
+      box-shadow: none;
+      transform: none;
+      cursor: default;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -386,12 +371,7 @@
       gap: 4px;
     }
     .char-slot-btn.selected { background: var(--accent-yellow); color: #141414; border-color: var(--accent-yellow); }
-    .char-slot-btn.locked, .char-slot-btn:disabled {
-      opacity: 0.42;
-      border-style: dashed;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
+    .char-slot-btn.locked, .char-slot-btn:disabled { opacity: 0.42; border-style: dashed; cursor: not-allowed; box-shadow: none; }
     .char-slot-code { font-family: var(--font-mono); font-size: 12px; font-weight: 700; text-transform: uppercase; }
     .char-slot-sub { font-family: var(--font-mono); font-size: 10px; opacity: 0.85; text-transform: uppercase; }
 
@@ -461,7 +441,7 @@
     .grid-2-equal { display: grid; grid-template-columns: 1fr 1fr; width: 100%; height: 100%; }
     .border-right { border-right: var(--border); }
 
-    .project-sheet, .roster-right, .vs-right, .ref-right, .prod-col, .gantt-wrapper {
+    .panel-col {
       padding: 22px 36px;
       display: flex;
       flex-direction: column;
@@ -666,6 +646,7 @@
     .gantt-phase-cell { padding: 12px 14px; border-right: var(--border); font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; display: flex; align-items: center; background: inherit; }
     .gantt-track-cell { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); height: 42px; }
     .gantt-month-grid { border-right: var(--border); height: 100%; }
+    .gantt-month-grid:last-of-type { border-right: none; }
     .gantt-bar { position: absolute; top: 8px; bottom: 8px; background: var(--ink); z-index: 2; }
     .gantt-summary-bar { border: var(--border); padding: 13px 18px; background: var(--bg-paper-muted); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 
@@ -676,7 +657,7 @@
 
     @media (max-width: 900px) {
       html, body { width: 100%; height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }
-      .desktop-only { display: none !important; }
+      .desktop-only { display: none; }
       .mobile-only { display: inline-block; }
 
       #top-header { position: sticky; top: 0; height: auto; padding: 10px 16px 0; flex-wrap: wrap; gap: 10px; z-index: 100; }
@@ -713,7 +694,7 @@
       .frame-16-10-unit, .ref-frame-16-10 { max-width: 100%; }
       .frame-top-bar, .frame-bottom-bar { height: auto; min-height: 34px; padding: 6px 10px; flex-wrap: wrap; }
 
-      .project-sheet, .roster-right, .vs-right, .ref-right, .prod-col, .gantt-wrapper { height: auto; padding: 20px 16px; gap: 20px; overflow: visible; }
+      .panel-col { height: auto; padding: 20px 16px; gap: 20px; overflow: visible; }
       .statement-logo-img { max-height: 68px; }
       .main-h1 { font-size: 13.5px; white-space: normal; }
       .fighter-header { flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -737,7 +718,11 @@
       .gantt-phase-cell { background: var(--bg-paper); font-size: 10.5px; padding: 10px; }
       .gantt-row.active .gantt-phase-cell { background: var(--gantt-active-row); }
       .gantt-summary-bar { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 14px; }
-      .credits-seal-btn, .credits-seal-btn:hover, .credits-seal-btn:active { width: 74px; height: 74px; }
+      .credits-seal-btn,
+      .credits-seal-btn:hover,
+      .credits-seal-btn:active,
+      .credits-seal-btn:focus,
+      .credits-seal-btn:focus-visible { width: 74px; height: 74px; }
 
       .char-select-screen { height: auto; aspect-ratio: auto; padding: 16px; }
       .char-select-grid { grid-template-columns: repeat(2, 1fr); }
@@ -769,21 +754,20 @@
     </div>
   </div>
 
-  <!-- EASTER EGG: CHARACTER SELECT + HANGAR COMBO SANDBOX -->
   <div class="fight-modal-overlay" id="fight-modal" role="dialog" aria-modal="true" aria-labelledby="fight-modal-title" aria-hidden="true">
     <div class="arena-wrapper">
-      <div class="fight-bar-top">
+      <div class="fight-bar-top" id="fight-toolbar">
         <span id="fight-modal-title">KROMO // CHARACTER SELECT &amp; HANGAR SANDBOX</span>
         <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="fight-btn" id="btn-back-select">[← PERSONAJES]</button>
-          <button type="button" class="fight-btn active" id="btn-mode">[MODO: VS IA]</button>
-          <button type="button" class="fight-btn" id="btn-fps-down">[FPS -]</button>
-          <button type="button" class="fight-btn" id="btn-fps-up">[FPS +]</button>
-          <button type="button" class="fight-btn" id="btn-scale-down">[ESC -]</button>
-          <button type="button" class="fight-btn" id="btn-scale-up">[ESC +]</button>
-          <button type="button" class="fight-btn active" id="btn-blend">[FONDO: OCULTO]</button>
-          <button type="button" class="fight-btn" id="btn-reset">[REINICIAR]</button>
-          <button type="button" class="fight-btn" id="btn-fight-close">[× SALIR]</button>
+          <button type="button" class="fight-btn" data-f-action="back-select">[← PERSONAJES]</button>
+          <button type="button" class="fight-btn active" data-f-action="mode">[MODO: VS IA]</button>
+          <button type="button" class="fight-btn" data-f-action="fps-down">[FPS -]</button>
+          <button type="button" class="fight-btn" data-f-action="fps-up">[FPS +]</button>
+          <button type="button" class="fight-btn" data-f-action="scale-down">[ESC -]</button>
+          <button type="button" class="fight-btn" data-f-action="scale-up">[ESC +]</button>
+          <button type="button" class="fight-btn active" data-f-action="blend">[FONDO: OCULTO]</button>
+          <button type="button" class="fight-btn" data-f-action="reset">[REINICIAR]</button>
+          <button type="button" class="fight-btn" data-f-action="close">[× SALIR]</button>
         </div>
       </div>
 
@@ -829,38 +813,38 @@
   </div>
 
   <header id="top-header">
-    <div class="brand-group" id="brand-home-btn" role="button" tabindex="0" title="Volver a 01 PROYECTO">
+    <div class="brand-group" id="brand-home-btn" role="button" tabindex="0">
       <span class="brand-title">KROMO</span>
-      <span class="brand-sub" id="brand-sub-text">DOSSIER PIN // 2026-2027</span>
+      <span class="brand-sub" id="brand-sub-text"></span>
     </div>
 
-    <nav class="main-nav" aria-label="Secciones principales" id="main-nav-bar">
-      <button type="button" class="mono-btn nav-btn active" data-tab="0" id="nav-btn-0" aria-current="page">01 PROYECTO</button>
-      <button type="button" class="mono-btn nav-btn" data-tab="1" id="nav-btn-1">02 ROSTER (06)</button>
-      <button type="button" class="mono-btn nav-btn" data-tab="2" id="nav-btn-2">03 COMBATES VS</button>
-      <button type="button" class="mono-btn nav-btn" data-tab="3" id="nav-btn-3">04 REFERENTES</button>
-      <button type="button" class="mono-btn nav-btn" data-tab="4" id="nav-btn-4">05 PRODUCCIÓN</button>
+    <nav class="main-nav" id="main-nav-bar">
+      <button type="button" class="mono-btn nav-btn active" data-tab="0" id="nav-btn-0" aria-current="page"></button>
+      <button type="button" class="mono-btn nav-btn" data-tab="1" id="nav-btn-1"></button>
+      <button type="button" class="mono-btn nav-btn" data-tab="2" id="nav-btn-2"></button>
+      <button type="button" class="mono-btn nav-btn" data-tab="3" id="nav-btn-3"></button>
+      <button type="button" class="mono-btn nav-btn" data-tab="4" id="nav-btn-4"></button>
     </nav>
 
     <div class="header-actions">
-      <div class="ig-split-box" aria-label="Perfiles de Instagram">
-        <a class="ig-half top-left" id="ig-personal-btn" href="https://www.instagram.com/sei.pho_/" target="_blank" rel="noopener noreferrer" title="Abrir Instagram personal @sei.pho_">@SEI.PHO_</a>
-        <a class="ig-half bottom-right" id="ig-kromo-btn" href="https://www.instagram.com/kromo.studi0?bqrl=ajl3aXE3bzN5a2Ro" target="_blank" rel="noopener noreferrer" title="Abrir Instagram KROMO @kromo.studi0">@KROMO.STUDI0</a>
+      <div class="ig-split-box">
+        <a class="ig-half top-left" id="ig-personal-btn" target="_blank" rel="noopener noreferrer">@SEI.PHO_</a>
+        <a class="ig-half bottom-right" id="ig-kromo-btn" target="_blank" rel="noopener noreferrer">@KROMO.STUDI0</a>
       </div>
-      <button type="button" class="mono-btn theme-btn" id="theme-toggle-btn" aria-pressed="false" title="Cambiar tema claro / oscuro">OSCURO</button>
-      <button type="button" class="mono-btn lang-btn" id="lang-toggle-btn" aria-pressed="false" title="Cambiar idioma ES / EN">ES / EN</button>
-      <button type="button" class="mono-btn sfx-btn active" id="sfx-toggle-btn" aria-pressed="true">SFX ON</button>
-      <div class="header-seal"><div class="seal-rotator" id="header-seal-slot"></div></div>
+      <button type="button" class="mono-btn theme-btn" id="theme-toggle-btn" aria-pressed="false"></button>
+      <button type="button" class="mono-btn lang-btn" id="lang-toggle-btn" aria-pressed="false">ES / EN</button>
+      <button type="button" class="mono-btn sfx-btn active" id="sfx-toggle-btn" aria-pressed="true"></button>
+      <div class="header-seal"><div class="seal-rotator"></div></div>
     </div>
   </header>
 
   <main id="main-viewport"></main>
 
   <footer id="bottom-footer">
-    <div id="footer-credits">AUTORÍA: MOISÉS MARÍN ACOSTA · TUTORÍA: CLAUDIA ALONSO Y RICARDO CANA</div>
-    <div id="footer-school">ESCUELA DE ARTE DE MURCIA</div>
-    <div class="desktop-only" id="footer-keys-desktop">TECLAS [1–5] NAVEGACIÓN RÁPIDA</div>
-    <div class="mobile-only" id="footer-keys-mobile">TOCA UNA FOTO EN ROSTER / VS PARA AMPLIAR</div>
+    <div id="footer-credits"></div>
+    <div id="footer-school"></div>
+    <div class="desktop-only" id="footer-keys-desktop"></div>
+    <div class="mobile-only" id="footer-keys-mobile"></div>
   </footer>
 
   <script>
@@ -868,19 +852,12 @@
       'use strict';
 
       const IG_PERSONAL = 'https://www.instagram.com/sei.pho_/';
-      const IG_KROMO = 'https://www.instagram.com/kromo.studi0?bqrl=ajl3aXE3bzN5a2Ro';
+      const IG_KROMO = 'https://www.instagram.com/kromo.studi0/';
 
       const ASSET_PATHS = {
         seal: 'recursos/sello_kromo.png',
         wordmark: 'recursos/kromo_logo_vectorizado_negativo.png',
         cover: 'img/kromo_1.jpg',
-        roster: {
-          KRM01_splash: 'img/kromo_1.jpg',
-          KRM01_action: 'img/kromo_2.jpg',
-          KRM02_splash: 'img/kromo_3.jpg',
-          KRM02_action: 'img/kromo_4.jpg'
-        },
-        vs: { 'VS-01': null, 'VS-02': null, 'VS-03': null },
         references: {
           '01': 'referentes/gta.jpg',
           '02': 'referentes/kenneth_anderson.jpg',
@@ -893,21 +870,147 @@
         }
       };
 
-      const state = {
-        lang: 'es',
-        darkTheme: false,
-        activeTab: 0,
-        rosterIndex: 0,
-        rosterPose: 'splash',
-        vsIndex: 0,
-        refIndex: 0,
-        prodSubTab: 0,
-        ganttIndex: 0,
-        sfxEnabled: true,
-        lastLightboxTrigger: null,
-        fightOpen: false,
-        fightPhase: 'select',
-        selectedFighterIdx: 0
+      const LOCKED_SLOT_I18N = {
+        es: {
+          name: '?????',
+          shortArch: 'Por desvelar',
+          lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.',
+          weapon: '?????',
+          styling: '?????'
+        },
+        en: {
+          name: '?????',
+          shortArch: 'To be revealed',
+          lore: 'Character not yet revealed. Identity, styling and technical sheet will be added after upcoming studio shoots.',
+          weapon: '?????',
+          styling: '?????'
+        }
+      };
+
+      const ROSTER_CATALOG = [
+        {
+          id: 'KRM-01', num: '01', unlockedBeta: true,
+          splashSrc: 'img/kromo_1.jpg', actionSrc: 'img/kromo_2.jpg',
+          palette: { jacket: '#E5B822', pants: '#1B1D20', hair: '#141414' },
+          es: {
+            name: 'UNNAMED', shortArch: 'Katana & Streetwear Amarillo', archetype: 'ARQUETIPO 01 // EN DESARROLLO',
+            lore: 'Expediente abierto para la fase de casting y estilismo. Su postura, presencia escénica y relación con el objeto/arma se definirán durante las pruebas de plató antes de pasar a captura definitiva.',
+            weapon: 'Katana de acero templado con empuñadura trenzada',
+            styling: 'Por definir según casting y códigos del <em>roster</em>'
+          },
+          en: {
+            name: 'UNNAMED', shortArch: 'Katana & Yellow Streetwear', archetype: 'ARCHETYPE 01 // IN DEVELOPMENT',
+            lore: 'Open file for the casting and styling stage. Stance, stage presence and relationship with the prop/weapon will be defined during studio tests before final capture.',
+            weapon: 'Tempered steel katana with braided hilt',
+            styling: 'To be defined based on casting and <em>roster</em> codes'
+          }
+        },
+        {
+          id: 'KRM-02', num: '02', unlockedBeta: false,
+          splashSrc: 'img/kromo_3.jpg', actionSrc: 'img/kromo_4.jpg',
+          palette: { jacket: '#3A322D', pants: '#18181A', hair: '#2B211B' },
+          es: {
+            name: 'UNNAMED', shortArch: 'Abrigo Pelo & Armamento Táctico', archetype: 'ARQUETIPO 02 // EN DESARROLLO',
+            lore: 'Expediente abierto para la fase de casting y estilismo. Su postura, presencia escénica y relación con el objeto/arma se definirán durante las pruebas de plató antes de pasar a captura definitiva.',
+            weapon: 'Subfusil táctico + Desert Eagle',
+            styling: 'Por definir según casting y códigos del <em>roster</em>'
+          },
+          en: {
+            name: 'UNNAMED', shortArch: 'Fur Coat & Tactical Armory', archetype: 'ARCHETYPE 02 // IN DEVELOPMENT',
+            lore: 'Open file for the casting and styling stage. Stance, stage presence and relationship with the prop/weapon will be defined during studio tests before final capture.',
+            weapon: 'Tactical submachine gun + Desert Eagle',
+            styling: 'To be defined based on casting and <em>roster</em> codes'
+          }
+        },
+        ...Array.from({ length: 4 }, (_, i) => {
+          const n = i + 3;
+          const palettes = [
+            { jacket: '#C82828', pants: '#141414', hair: '#141414' },
+            { jacket: '#24A148', pants: '#141414', hair: '#141414' },
+            { jacket: '#1D8FE1', pants: '#141414', hair: '#141414' },
+            { jacket: '#9A6B4C', pants: '#141414', hair: '#141414' }
+          ];
+          return {
+            id: `KRM-0${n}`,
+            num: `0${n}`,
+            unlockedBeta: false,
+            splashSrc: `img/kromo_${n * 2 - 1}.jpg`,
+            actionSrc: `img/kromo_${n * 2}.jpg`,
+            palette: palettes[i],
+            es: { ...LOCKED_SLOT_I18N.es, archetype: `ARQUETIPO BLOQUEADO // 0${n}` },
+            en: { ...LOCKED_SLOT_I18N.en, archetype: `LOCKED ARCHETYPE // 0${n}` }
+          };
+        })
+      ];
+
+      const MATCHUPS_CATALOG = Array.from({ length: 3 }, (_, i) => ({
+        id: `VS-0${i + 1}`,
+        src: `img/fight_${i + 1}.jpg`,
+        title: '????? VS ?????',
+        leftTag: 'P1 // ?????',
+        rightTag: 'P2 // ?????'
+      }));
+
+      const REF_META = [
+        { id: '01', title: 'JOSEPH DELAPPE', subtitle: 'Elegy: GTA USA Gun Homicides' },
+        { id: '02', title: 'KENNETH ANDERSON', subtitle: 'Glamcult Magazine Identity' },
+        { id: '03', title: 'MARCO BRAMBILLA', subtitle: 'Civilization' },
+        { id: '04', title: 'NADIA LEE COHEN', subtitle: 'Hello My Name Is' },
+        { id: '05', title: 'FIGHTERS ARCADE', subtitle: 'Tekken 8, Street Fighter, Guilty Gear' },
+        { id: '06', title: 'CINE DE ACCIÓN', subtitle: 'Kill Bill, John Wick' },
+        { id: '07', title: 'DISEÑO EDITORIAL BRUTALISTA', subtitle: '032c, Mike Meiré' },
+        { id: '08', title: 'HUGO COMTE', subtitle: 'Nikita' }
+      ];
+
+      const REFERENCES_COPY = {
+        es: [
+          { group: 'ANTECEDENTE', desc: 'Recrea y retransmite dentro de GTA V las muertes reales por armas de fuego ocurridas en EE. UU., confrontando la frialdad estadística y lúdica del videojuego con la violencia real.', app: 'Sirve como base crítica para cuestionar cómo la interfaz del videojuego anestesia nuestra percepción ante el armamento.' },
+          { group: 'ANTECEDENTE', desc: 'Serie editorial donde construye retratos de personajes arquetípicos muy marcados en estudio, para después hacerlos interactuar y enfrentarse entre sí como un catálogo vivo.', app: 'Define la metodología central de KROMO: crear retratos individuales de arquetipos en estudio y cruzarlos en escenas de combate.' },
+          { group: 'ANTECEDENTE', desc: 'Acumula y recontextualiza secuencias icónicas de violencia, tiroteos y duelos del cine de Hollywood para evidenciar cómo la repetición convierte la brutalidad en puro espectáculo.', app: 'Fundamenta la idea de repetición estética y acumulación de códigos de acción despojados de consecuencias reales.' },
+          { group: 'ANTECEDENTE', desc: 'Personajes ficticios hiperestilizados con poses icónicas que funcionan casi como un catálogo de selección de personajes con su propia identidad y micro-historia.', app: 'Inspira la creación de fichas de personaje con nombre propio, vestuario cerrado y un micro-lore que sintetiza su rol.' },
+          { group: 'REFERENTE', desc: 'La arquitectura visual de los <em>rosters</em> de selección, los <em>splash arts</em> de presentación donde cada luchador se define en una sola pose y el lenguaje corporal exagerado.', app: 'Aporta la estructura de <em>roster</em> seleccionable, las poses de presentación y el formato de enfrentamiento VS.' },
+          { group: 'REFERENTE', desc: 'La coreografía del combate tratada como una pieza de danza o moda, donde el vestuario pesa tanto como el arma (cazadora amarilla, sastrería negra, katana).', app: 'Guía la dirección de arte del vestuario y la coreografía teatral de las armas como accesorios de moda.' },
+          { group: 'REFERENTE', desc: 'Retículas crudas visibles, tipografías geométricas de alto impacto y bloques tipo ficha técnica (HUD) sobre papel mate.', app: 'Determina la maquetación del fanzine y de este dossier: papel #E8E8E1, filetes de 1px y tipografía Space Grotesk.' },
+          { group: 'REFERENTE', desc: 'Retratos de estudio con iluminación dura, estética de finales de los 90 e Y2K y poses de acción congeladas que trasladan el imaginario de los videojuegos a la revista.', app: 'Marca el esquema de iluminación dura con flashes Godox, las gafas Y2K y el acabado brillante sobre fondo neutro.' }
+        ],
+        en: [
+          { group: 'ANTECEDENT', desc: 'Recreates and streams real US gun homicides inside GTA V, contrasting the statistical, playful detachment of the game with real-world violence.', app: 'Serves as a critical foundation to question how video game interfaces numb our perception of weaponry.' },
+          { group: 'ANTECEDENT', desc: 'Editorial series building sharply defined archetypal portraits in the studio, then having them interact and clash as a living catalogue.', app: 'Defines KROMO’s core methodology: creating individual archetype portraits in the studio and pairing them in combat scenes.' },
+          { group: 'ANTECEDENT', desc: 'Compiles and recontextualizes iconic violence, shootouts and duels from Hollywood cinema to show how repetition turns brutality into sheer spectacle.', app: 'Underpins the idea of aesthetic repetition and accumulation of action tropes stripped of real consequences.' },
+          { group: 'ANTECEDENT', desc: 'Hyper-stylized fictional characters in iconic poses that function almost like a character-select lineup with their own identity and micro-story.', app: 'Inspires character cards with a distinct name, fixed wardrobe and a micro-lore summarizing their role.' },
+          { group: 'REFERENCE', desc: 'The visual architecture of character select <em>rosters</em>, presentation <em>splash arts</em> defining each fighter in a single pose, and exaggerated body language.', app: 'Provides the selectable <em>roster</em> structure, presentation poses and VS match format.' },
+          { group: 'REFERENCE', desc: 'Combat choreography treated as dance or fashion, where wardrobe carries as much weight as the weapon (yellow jacket, black tailoring, katana).', app: 'Guides wardrobe art direction and theatrical weapon choreography as fashion accessories.' },
+          { group: 'REFERENCE', desc: 'Visible raw grids, high-impact geometric typefaces and HUD-like spec blocks set on matte paper.', app: 'Shapes the layout of both the fanzine and this dossier: #E8E8E1 paper, 1px rules and Space Grotesk type.' },
+          { group: 'REFERENCE', desc: 'Hard-lit studio portraits, late-90s / Y2K aesthetics and frozen action poses bringing video game imagery into print.', app: 'Sets the hard lighting scheme with Godox strobes, Y2K eyewear and glossy finish over a neutral backdrop.' }
+        ]
+      };
+
+      const GANTT_BARS = [
+        { left: 0, width: 16.67 },
+        { left: 16.67, width: 23.33 },
+        { left: 0, width: 56.3 },
+        { left: 50, width: 16.67 },
+        { left: 66.67, width: 16.67 },
+        { left: 83.33, width: 16.67 }
+      ];
+
+      const GANTT_COPY = {
+        es: [
+          { code: '01. INVESTIGACIÓN Y LORE', period: 'DICIEMBRE 2026', detail: 'Estado de la cuestión, análisis de antecedentes (DeLappe, Anderson, Brambilla), redacción del statement y definición de los 6 arquetipos.' },
+          { code: '02. CASTING, ESTILISMO Y PROPS', period: 'ENERO — MEDIADOS DE FEBRERO 2027', detail: 'Selección de los 6 modelos, cesión de derechos, búsqueda de vestuario urbano Y2K y adquisición/preparación de réplicas y armas de atrezzo.' },
+          { code: '03. CAPTURA (6 PERSONAJES)', period: 'DICIEMBRE 2026 — MARZO 2027', detail: 'Sesiones individuales en el plató de la Escuela de Arte de Murcia (10–12 fotografías: retrato splash art y toma de acción por cada luchador).' },
+          { code: '04. CAPTURA (COMBATES VS)', period: 'MARZO 2027', detail: 'Coreografía en pareja y sesiones de enfrentamiento entre arquetipos (3 a 5 escenas VS con óptica angular y flashes Godox).' },
+          { code: '05. SELECCIÓN Y POSTPRODUCCIÓN', period: 'ABRIL 2027', detail: 'Curaduría final de contactos en Lightroom, etalonaje editorial, retoque de piel/brillos metálicos en Photoshop y preparación de artes finales.' },
+          { code: '06. MAQUETACIÓN E IMPRESIÓN', period: 'MAYO 2027', detail: 'Diseño editorial en InDesign del fanzine de 20 páginas (Dossier A3 plegado en papel mate 170g) e impresión física de 3 obras finales.' }
+        ],
+        en: [
+          { code: '01. RESEARCH & LORE', period: 'DECEMBER 2026', detail: 'State of the art, analysis of antecedents (DeLappe, Anderson, Brambilla), project statement and definition of the 6 archetypes.' },
+          { code: '02. CASTING, STYLING & PROPS', period: 'JANUARY — MID-FEBRUARY 2027', detail: 'Selection of the 6 models, rights release, Y2K streetwear sourcing and acquisition/prep of prop replicas and weapons.' },
+          { code: '03. SHOOT (6 CHARACTERS)', period: 'DECEMBER 2026 — MARCH 2027', detail: 'Individual studio shoots at Escuela de Arte de Murcia (10–12 photographs: splash art portrait and action shot per fighter).' },
+          { code: '04. SHOOT (VS MATCHES)', period: 'MARCH 2027', detail: 'Two-person choreography and head-to-head archetype sessions (3 to 5 VS scenes with wide-angle optics and Godox strobes).' },
+          { code: '05. SELECTION & POST-PRODUCTION', period: 'APRIL 2027', detail: 'Final contact sheet curation in Lightroom, editorial color grading, skin/metallic retouching in Photoshop and print prep.' },
+          { code: '06. LAYOUT & PRINTING', period: 'MAY 2027', detail: 'InDesign editorial layout for the 20-page fanzine (folded A3 Dossier on 170gsm matte paper) and physical printing of 3 final works.' }
+        ]
       };
 
       const I18N = {
@@ -915,17 +1018,14 @@
           docTitle: 'KROMO — Dossier Interactivo PIN',
           brandHomeTitle: 'Volver a 01 PROYECTO',
           brandSub: 'DOSSIER PIN // 2026-2027',
-          navAria: 'Secciones principales',
           nav: ['01 PROYECTO', '02 ROSTER (06)', '03 COMBATES VS', '04 REFERENTES', '05 PRODUCCIÓN'],
           igPersonalTitle: 'Abrir Instagram personal @sei.pho_',
           igKromoTitle: 'Abrir Instagram KROMO @kromo.studi0',
           themeBtnTitle: 'Cambiar tema claro / oscuro',
-          themeDarkLabel: 'CLARO',
-          themeLightLabel: 'OSCURO',
+          themeDarkLabel: 'CLARO', themeLightLabel: 'OSCURO',
           langBtnTitle: 'Cambiar idioma ES / EN',
           sfxOn: 'SFX ON', sfxOff: 'SFX OFF',
           sealAlt: 'Logo KROMO',
-          creditsSealTitle: 'Sello KROMO (3 clics rápidos para activar modo combate)',
           lightboxDefault: 'KROMO // VISTA COMPLETA',
           lightboxClose: '[× CERRAR]',
           footerCredits: 'AUTORÍA: MOISÉS MARÍN ACOSTA · TUTORÍA: CLAUDIA ALONSO Y RICARDO CANA',
@@ -937,12 +1037,9 @@
             eyebrow: 'NATURALEZA: PERSONAL DE AUTOR · ÁREA: FOTOGRAFÍA Y DISEÑO EDITORIAL',
             h1: 'ESTETIZACIÓN DE LA VIOLENCIA Y ARQUETIPOS DE VIDEOJUEGOS',
             body: 'Este proyecto explora la estetización de la violencia a través de los códigos visuales de los videojuegos de lucha arcade y su repercusión en la construcción de la estética e imagen contemporánea. Mediante un <em>roster</em> de seis personajes arquetípicos con retratos de presentación tipo <em>splash art</em> y escenas de combate, trabaja la puesta en escena en un entorno de estudio pulcro y estilizado, donde las armas y el enfrentamiento físico operan como recursos visuales y accesorios estéticos.',
-            row1Key: '06 PERSONAJES',
-            row1Val: '10–12 fotografías individuales (2 por luchador: retrato de presentación tipo <em>splash art</em> y toma de acción).',
-            row2Key: '03–05 COMBATES VS',
-            row2Val: 'Escenas de enfrentamiento e interacción coreografiada entre personajes en plató.',
-            row3Key: 'PÓSTERES + CARÁTULA',
-            row3Val: 'Edición física de pósteres desplegables alojados dentro de una carátula de videojuego como soporte contenedor.',
+            row1Key: '06 PERSONAJES', row1Val: '10–12 fotografías individuales (2 por luchador: retrato de presentación tipo <em>splash art</em> y toma de acción).',
+            row2Key: '03–05 COMBATES VS', row2Val: 'Escenas de enfrentamiento e interacción coreografiada entre personajes en plató.',
+            row3Key: 'PÓSTERES + CARÁTULA', row3Val: 'Edición física de pósteres desplegables alojados dentro de una carátula de videojuego como soporte contenedor.',
             cta: 'SELECCIONAR LUCHADOR EN EL ROSTER'
           },
           sec02: {
@@ -979,9 +1076,7 @@
               { key: 'SOFTWARE', val: 'Adobe Lightroom (revelado), Adobe Photoshop (postproducción) y Adobe InDesign (maquetación editorial)' }
             ],
             ganttEyebrow: 'CRONOGRAMA DE EJECUCIÓN // CURSO 2026–2027 (TOCA CADA FASE PARA DETALLE)',
-            ganttPhaseCol: 'FASE DEL PROYECTO',
-            ganttMonths: ['DIC', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY'],
-            ganttPhasePrefix: 'FASE 0',
+            ganttPhaseCol: 'FASE DEL PROYECTO', ganttMonths: ['DIC', 'ENE', 'FEB', 'MAR', 'ABR', 'MAY'], ganttPhasePrefix: 'FASE 0',
             budEyebrow: 'RECURSOS Y COSTES ESTIMADOS // ESCUELA DE ARTE DE MURCIA', budTitle: 'VIABILIDAD PRESUPUESTARIA',
             budRows: [
               { label: 'Cámaras Canon R10 y Sony A6000 (propiedad / préstamo)', amount: '1.700 €' },
@@ -1005,17 +1100,14 @@
           docTitle: 'KROMO — Interactive PIN Dossier',
           brandHomeTitle: 'Back to 01 PROJECT',
           brandSub: 'PIN DOSSIER // 2026-2027',
-          navAria: 'Main sections',
           nav: ['01 PROJECT', '02 ROSTER (06)', '03 VS MATCHES', '04 REFERENCES', '05 PRODUCTION'],
           igPersonalTitle: 'Open personal Instagram @sei.pho_',
           igKromoTitle: 'Open KROMO Instagram @kromo.studi0',
           themeBtnTitle: 'Switch light / dark theme',
-          themeDarkLabel: 'LIGHT',
-          themeLightLabel: 'DARK',
+          themeDarkLabel: 'LIGHT', themeLightLabel: 'DARK',
           langBtnTitle: 'Switch language ES / EN',
           sfxOn: 'SFX ON', sfxOff: 'SFX OFF',
           sealAlt: 'KROMO Seal',
-          creditsSealTitle: 'KROMO Seal (3 quick clicks to unlock fight mode)',
           lightboxDefault: 'KROMO // FULL VIEW',
           lightboxClose: '[× CLOSE]',
           footerCredits: 'AUTHORSHIP: MOISÉS MARÍN ACOSTA · SUPERVISION: CLAUDIA ALONSO & RICARDO CANA',
@@ -1027,12 +1119,9 @@
             eyebrow: 'NATURE: PERSONAL AUTHORSHIP · FIELD: PHOTOGRAPHY & EDITORIAL DESIGN',
             h1: 'AESTHETICIZATION OF VIOLENCE AND VIDEO GAME ARCHETYPES',
             body: 'This project explores the aestheticization of violence through the visual codes of arcade fighting video games and their impact on the construction of contemporary aesthetics and imagery. Through a <em>roster</em> of six archetypal characters with <em>splash art</em> presentation portraits and combat scenes, it works with staging in a clean, stylized studio environment where weapons and physical confrontation operate as visual devices and aesthetic accessories.',
-            row1Key: '06 CHARACTERS',
-            row1Val: '10–12 individual photographs (2 per fighter: <em>splash art</em> presentation portrait and action shot).',
-            row2Key: '03–05 VS MATCHES',
-            row2Val: 'Choreographed confrontation and interaction scenes between characters on set.',
-            row3Key: 'POSTERS + GAME CASE',
-            row3Val: 'Physical edition of folded posters housed inside a video game case acting as the containing format.',
+            row1Key: '06 CHARACTERS', row1Val: '10–12 individual photographs (2 per fighter: <em>splash art</em> presentation portrait and action shot).',
+            row2Key: '03–05 VS MATCHES', row2Val: 'Choreographed confrontation and interaction scenes between characters on set.',
+            row3Key: 'POSTERS + GAME CASE', row3Val: 'Physical edition of folded posters housed inside a video game case acting as the containing format.',
             cta: 'SELECT FIGHTER IN THE ROSTER'
           },
           sec02: {
@@ -1069,9 +1158,7 @@
               { key: 'SOFTWARE', val: 'Adobe Lightroom (RAW processing), Adobe Photoshop (post-production) and Adobe InDesign (editorial layout)' }
             ],
             ganttEyebrow: 'EXECUTION TIMELINE // 2026–2027 ACADEMIC YEAR (TAP EACH PHASE FOR DETAILS)',
-            ganttPhaseCol: 'PROJECT PHASE',
-            ganttMonths: ['DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY'],
-            ganttPhasePrefix: 'PHASE 0',
+            ganttPhaseCol: 'PROJECT PHASE', ganttMonths: ['DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY'], ganttPhasePrefix: 'PHASE 0',
             budEyebrow: 'RESOURCES & ESTIMATED COSTS // ESCUELA DE ARTE DE MURCIA', budTitle: 'BUDGET FEASIBILITY',
             budRows: [
               { label: 'Canon R10 & Sony A6000 cameras (owned / loaned)', amount: '€1,700' },
@@ -1093,83 +1180,46 @@
         }
       };
 
-      const CHARACTERS_I18N = {
-        es: [
-          { id: 'KRM-01', key: 'KRM01', num: '01', name: 'UNNAMED', shortArch: 'Katana & Streetwear Amarillo', archetype: 'SLOT BLOQUEADO // EN DESARROLLO', lore: 'Expediente abierto para la fase de casting y estilismo. Su postura, presencia escénica y relación con el objeto/arma se definirán durante las pruebas de plató antes de pasar a captura definitiva.', weapon: 'Katana de acero templado con empuñadura trenzada', styling: 'Por definir según casting y códigos del <em>roster</em>' },
-          { id: 'KRM-02', key: 'KRM02', num: '02', name: 'UNNAMED', shortArch: 'Abrigo Pelo & Armamento Táctico', archetype: 'SLOT BLOQUEADO // EN DESARROLLO', lore: 'Expediente abierto para la fase de casting y estilismo. Su postura, presencia escénica y relación con el objeto/arma se definirán durante las pruebas de plató antes de pasar a captura definitiva.', weapon: 'Subfusil táctico + Desert Eagle', styling: 'Por definir según casting y códigos del <em>roster</em>' },
-          { id: 'KRM-03', key: 'KRM03', num: '03', name: '?????', shortArch: 'Por desvelar', archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE', lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.', weapon: '?????', styling: '?????' },
-          { id: 'KRM-04', key: 'KRM04', num: '04', name: '?????', shortArch: 'Por desvelar', archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE', lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.', weapon: '?????', styling: '?????' },
-          { id: 'KRM-05', key: 'KRM05', num: '05', name: '?????', shortArch: 'Por desvelar', archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE', lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.', weapon: '?????', styling: '?????' },
-          { id: 'KRM-06', key: 'KRM06', num: '06', name: '?????', shortArch: 'Por desvelar', archetype: 'ARQUETIPO BLOQUEADO // PENDIENTE', lore: 'Personaje aún no desvelado. Su identidad, estilismo y ficha técnica se incorporarán tras las próximas sesiones de captura en plató.', weapon: '?????', styling: '?????' }
-        ],
-        en: [
-          { id: 'KRM-01', key: 'KRM01', num: '01', name: 'UNNAMED', shortArch: 'Katana & Yellow Streetwear', archetype: 'LOCKED SLOT // IN DEVELOPMENT', lore: 'Open file for the casting and styling stage. Stance, stage presence and relationship with the prop/weapon will be defined during studio tests before final capture.', weapon: 'Tempered steel katana with braided hilt', styling: 'To be defined based on casting and <em>roster</em> codes' },
-          { id: 'KRM-02', key: 'KRM02', num: '02', name: 'UNNAMED', shortArch: 'Fur Coat & Tactical Armory', archetype: 'LOCKED SLOT // IN DEVELOPMENT', lore: 'Open file for the casting and styling stage. Stance, stage presence and relationship with the prop/weapon will be defined during studio tests before final capture.', weapon: 'Tactical submachine gun + Desert Eagle', styling: 'To be defined based on casting and <em>roster</em> codes' },
-          { id: 'KRM-03', key: 'KRM03', num: '03', name: '?????', shortArch: 'To be revealed', archetype: 'LOCKED ARCHETYPE // PENDING', lore: 'Character not yet revealed. Identity, styling and technical sheet will be added after upcoming studio shoots.', weapon: '?????', styling: '?????' },
-          { id: 'KRM-04', key: 'KRM04', num: '04', name: '?????', shortArch: 'To be revealed', archetype: 'LOCKED ARCHETYPE // PENDING', lore: 'Character not yet revealed. Identity, styling and technical sheet will be added after upcoming studio shoots.', weapon: '?????', styling: '?????' },
-          { id: 'KRM-05', key: 'KRM05', num: '05', name: '?????', shortArch: 'To be revealed', archetype: 'LOCKED ARCHETYPE // PENDING', lore: 'Character not yet revealed. Identity, styling and technical sheet will be added after upcoming studio shoots.', weapon: '?????', styling: '?????' },
-          { id: 'KRM-06', key: 'KRM06', num: '06', name: '?????', shortArch: 'To be revealed', archetype: 'LOCKED ARCHETYPE // PENDING', lore: 'Character not yet revealed. Identity, styling and technical sheet will be added after upcoming studio shoots.', weapon: '?????', styling: '?????' }
-        ]
-      };
-
-      const MATCHUPS = [
-        { id: 'VS-01', title: '????? VS ?????', leftTag: 'P1 // ?????', rightTag: 'P2 // ?????' },
-        { id: 'VS-02', title: '????? VS ?????', leftTag: 'P1 // ?????', rightTag: 'P2 // ?????' },
-        { id: 'VS-03', title: '????? VS ?????', leftTag: 'P1 // ?????', rightTag: 'P2 // ?????' }
-      ];
-
-      const REFERENCES_I18N = {
-        es: [
-          { id: '01', group: 'ANTECEDENTE', title: 'JOSEPH DELAPPE', subtitle: 'Elegy: GTA USA Gun Homicides', desc: 'Recrea y retransmite dentro de GTA V las muertes reales por armas de fuego ocurridas en EE. UU., confrontando la frialdad estadística y lúdica del videojuego con la violencia real.', app: 'Sirve como base crítica para cuestionar cómo la interfaz del videojuego anestesia nuestra percepción ante el armamento.' },
-          { id: '02', group: 'ANTECEDENTE', title: 'KENNETH ANDERSON', subtitle: 'Glamcult Magazine Identity', desc: 'Serie editorial donde construye retratos de personajes arquetípicos muy marcados en estudio, para después hacerlos interactuar y enfrentarse entre sí como un catálogo vivo.', app: 'Define la metodología central de KROMO: crear retratos individuales de arquetipos en estudio y cruzarlos en escenas de combate.' },
-          { id: '03', group: 'ANTECEDENTE', title: 'MARCO BRAMBILLA', subtitle: 'Civilization', desc: 'Acumula y recontextualiza secuencias icónicas de violencia, tiroteos y duelos del cine de Hollywood para evidenciar cómo la repetición convierte la brutalidad en puro espectáculo.', app: 'Fundamenta la idea de repetición estética y acumulación de códigos de acción despojados de consecuencias reales.' },
-          { id: '04', group: 'ANTECEDENTE', title: 'NADIA LEE COHEN', subtitle: 'Hello My Name Is', desc: 'Personajes ficticios hiperestilizados con poses icónicas que funcionan casi como un catálogo de selección de personajes con su propia identidad y micro-historia.', app: 'Inspira la creación de fichas de personaje con nombre propio, vestuario cerrado y un micro-lore que sintetiza su rol.' },
-          { id: '05', group: 'REFERENTE', title: 'FIGHTERS ARCADE', subtitle: 'Tekken 8, Street Fighter, Guilty Gear', desc: 'La arquitectura visual de los <em>rosters</em> de selección, los <em>splash arts</em> de presentación donde cada luchador se define en una sola pose y el lenguaje corporal exagerado.', app: 'Aporta la estructura de <em>roster</em> seleccionable, las poses de presentación y el formato de enfrentamiento VS.' },
-          { id: '06', group: 'REFERENTE', title: 'CINE DE ACCIÓN', subtitle: 'Kill Bill, John Wick', desc: 'La coreografía del combate tratada como una pieza de danza o moda, donde el vestuario pesa tanto como el arma (cazadora amarilla, sastrería negra, katana).', app: 'Guía la dirección de arte del vestuario y la coreografía teatral de las armas como accesorios de moda.' },
-          { id: '07', group: 'REFERENTE', title: 'DISEÑO EDITORIAL BRUTALISTA', subtitle: '032c, Mike Meiré', desc: 'Retículas crudas visibles, tipografías geométricas de alto impacto y bloques tipo ficha técnica (HUD) sobre papel mate.', app: 'Determina la maquetación del fanzine y de este dossier: papel #E8E8E1, filetes de 1px y tipografía Space Grotesk.' },
-          { id: '08', group: 'REFERENTE', title: 'HUGO COMTE', subtitle: 'Nikita', desc: 'Retratos de estudio con iluminación dura, estética de finales de los 90 e Y2K y poses de acción congeladas que trasladan el imaginario de los videojuegos a la revista.', app: 'Marca el esquema de iluminación dura con flashes Godox, las gafas Y2K y el acabado brillante sobre fondo neutro.' }
-        ],
-        en: [
-          { id: '01', group: 'ANTECEDENT', title: 'JOSEPH DELAPPE', subtitle: 'Elegy: GTA USA Gun Homicides', desc: 'Recreates and streams real US gun homicides inside GTA V, contrasting the statistical, playful detachment of the game with real-world violence.', app: 'Serves as a critical foundation to question how video game interfaces numb our perception of weaponry.' },
-          { id: '02', group: 'ANTECEDENT', title: 'KENNETH ANDERSON', subtitle: 'Glamcult Magazine Identity', desc: 'Editorial series building sharply defined archetypal portraits in the studio, then having them interact and clash as a living catalogue.', app: 'Defines KROMO’s core methodology: creating individual archetype portraits in the studio and pairing them in combat scenes.' },
-          { id: '03', group: 'ANTECEDENT', title: 'MARCO BRAMBILLA', subtitle: 'Civilization', desc: 'Compiles and recontextualizes iconic violence, shootouts and duels from Hollywood cinema to show how repetition turns brutality into sheer spectacle.', app: 'Underpins the idea of aesthetic repetition and accumulation of action tropes stripped of real consequences.' },
-          { id: '04', group: 'ANTECEDENT', title: 'NADIA LEE COHEN', subtitle: 'Hello My Name Is', desc: 'Hyper-stylized fictional characters in iconic poses that function almost like a character-select lineup with their own identity and micro-story.', app: 'Inspires character cards with a distinct name, fixed wardrobe and a micro-lore summarizing their role.' },
-          { id: '05', group: 'REFERENCE', title: 'FIGHTERS ARCADE', subtitle: 'Tekken 8, Street Fighter, Guilty Gear', desc: 'The visual architecture of character select <em>rosters</em>, presentation <em>splash arts</em> defining each fighter in a single pose, and exaggerated body language.', app: 'Provides the selectable <em>roster</em> structure, presentation poses and VS match format.' },
-          { id: '06', group: 'REFERENCE', title: 'ACTION CINEMA', subtitle: 'Kill Bill, John Wick', desc: 'Combat choreography treated as dance or fashion, where wardrobe carries as much weight as the weapon (yellow jacket, black tailoring, katana).', app: 'Guides wardrobe art direction and theatrical weapon choreography as fashion accessories.' },
-          { id: '07', group: 'REFERENCE', title: 'BRUTALIST EDITORIAL DESIGN', subtitle: '032c, Mike Meiré', desc: 'Visible raw grids, high-impact geometric typefaces and HUD-like spec blocks set on matte paper.', app: 'Shapes the layout of both the fanzine and this dossier: #E8E8E1 paper, 1px rules and Space Grotesk type.' },
-          { id: '08', group: 'REFERENCE', title: 'HUGO COMTE', subtitle: 'Nikita', desc: 'Hard-lit studio portraits, late-90s / Y2K aesthetics and frozen action poses bringing video game imagery into print.', app: 'Sets the hard lighting scheme with Godox strobes, Y2K eyewear and glossy finish over a neutral backdrop.' }
-        ]
-      };
-
-      const GANTT_I18N = {
-        es: [
-          { code: '01. INVESTIGACIÓN Y LORE', left: 0, width: 16.67, period: 'DICIEMBRE 2026', detail: 'Estado de la cuestión, análisis de antecedentes (DeLappe, Anderson, Brambilla), redacción del statement y definición de los 6 arquetipos.' },
-          { code: '02. CASTING, ESTILISMO Y PROPS', left: 16.67, width: 23.33, period: 'ENERO — MEDIADOS DE FEBRERO 2027', detail: 'Selección de los 6 modelos, cesión de derechos, búsqueda de vestuario urbano Y2K y adquisición/preparación de réplicas y armas de atrezzo.' },
-          { code: '03. CAPTURA (6 PERSONAJES)', left: 0, width: 56.3, period: 'DICIEMBRE 2026 — MARZO 2027', detail: 'Sesiones individuales en el plató de la Escuela de Arte de Murcia (10–12 fotografías: retrato splash art y toma de acción por cada luchador).' },
-          { code: '04. CAPTURA (COMBATES VS)', left: 50, width: 16.67, period: 'MARZO 2027', detail: 'Coreografía en pareja y sesiones de enfrentamiento entre arquetipos (3 a 5 escenas VS con óptica angular y flashes Godox).' },
-          { code: '05. SELECCIÓN Y POSTPRODUCCIÓN', left: 66.67, width: 16.67, period: 'ABRIL 2027', detail: 'Curaduría final de contactos en Lightroom, etalonaje editorial, retoque de piel/brillos metálicos en Photoshop y preparación de artes finales.' },
-          { code: '06. MAQUETACIÓN E IMPRESIÓN', left: 83.33, width: 16.67, period: 'MAYO 2027', detail: 'Diseño editorial en InDesign del fanzine de 20 páginas (Dossier A3 plegado en papel mate 170g) e impresión física de 3 obras finales.' }
-        ],
-        en: [
-          { code: '01. RESEARCH & LORE', left: 0, width: 16.67, period: 'DECEMBER 2026', detail: 'State of the art, analysis of antecedents (DeLappe, Anderson, Brambilla), project statement and definition of the 6 archetypes.' },
-          { code: '02. CASTING, STYLING & PROPS', left: 16.67, width: 23.33, period: 'JANUARY — MID-FEBRUARY 2027', detail: 'Selection of the 6 models, rights release, Y2K streetwear sourcing and acquisition/prep of prop replicas and weapons.' },
-          { code: '03. SHOOT (6 CHARACTERS)', left: 0, width: 56.3, period: 'DECEMBER 2026 — MARCH 2027', detail: 'Individual studio shoots at Escuela de Arte de Murcia (10–12 photographs: splash art portrait and action shot per fighter).' },
-          { code: '04. SHOOT (VS MATCHES)', left: 50, width: 16.67, period: 'MARCH 2027', detail: 'Two-person choreography and head-to-head archetype sessions (3 to 5 VS scenes with wide-angle optics and Godox strobes).' },
-          { code: '05. SELECTION & POST-PRODUCTION', left: 66.67, width: 16.67, period: 'APRIL 2027', detail: 'Final contact sheet curation in Lightroom, editorial color grading, skin/metallic retouching in Photoshop and print prep.' },
-          { code: '06. LAYOUT & PRINTING', left: 83.33, width: 16.67, period: 'MAY 2027', detail: 'InDesign editorial layout for the 20-page fanzine (folded A3 Dossier on 170gsm matte paper) and physical printing of 3 final works.' }
-        ]
-      };
-
       const $ = (sel) => document.querySelector(sel);
       const $$ = (sel) => Array.from(document.querySelectorAll(sel));
       const T = () => I18N[state.lang];
-      const chars = () => CHARACTERS_I18N[state.lang];
-      const refs = () => REFERENCES_I18N[state.lang];
-      const ganttPhases = () => GANTT_I18N[state.lang];
       const isMobile = () => window.innerWidth <= 900;
 
+      const getCharacters = () => ROSTER_CATALOG.map((item) => ({ ...item, ...item[state.lang] }));
+      const getRefs = () => REF_META.map((m, i) => ({ ...m, ...REFERENCES_COPY[state.lang][i] }));
+      const getGantt = () => GANTT_BARS.map((b, i) => ({ ...b, ...GANTT_COPY[state.lang][i] }));
+
+      function patchDOM(map) {
+        for (const [sel, val] of Object.entries(map)) {
+          const el = $(sel);
+          if (el) el.innerHTML = val;
+        }
+      }
+
+      function setDot(sel, ok) {
+        const dot = $(sel);
+        if (dot) dot.className = `status-dot ${ok ? 'done' : 'pending'}`;
+      }
+
+      function frameUnitHTML({ topHtml, slotId, zoomTitle, bottomId, dotId }) {
+        const zoomAttr = zoomTitle ? `zoomable" role="button" tabindex="0" title="${zoomTitle}` : '';
+        return `
+          <div class="frame-16-10-unit">
+            <div class="frame-top-bar">${topHtml}</div>
+            <div class="frame-media-16-10 ${zoomAttr}" id="${slotId}"></div>
+            <div class="frame-bottom-bar"><span id="${bottomId}"></span><span class="status-dot pending" id="${dotId}"></span></div>
+          </div>`;
+      }
+
+      const state = {
+        lang: 'es', darkTheme: false, activeTab: 0,
+        rosterIndex: 0, rosterPose: 'splash', vsIndex: 0, refIndex: 0,
+        prodSubTab: 0, ganttIndex: 0, sfxEnabled: true,
+        lastLightboxTrigger: null, fightOpen: false, fightPhase: 'select', selectedFighterIdx: 0
+      };
+
       // =====================================================================
-      // FAVICON EN BLANCO PURO CON CONTRASTE MARCADO
+      // FAVICON BLANCO CON CONTRASTE REFORZADO
       // =====================================================================
       let faviconApplied = false;
       function setupFavicon() {
@@ -1179,53 +1229,24 @@
           try {
             const size = 64;
             const c = document.createElement('canvas');
-            c.width = size;
-            c.height = size;
+            c.width = c.height = size;
             const ctx = c.getContext('2d');
-            ctx.clearRect(0, 0, size, size);
             ctx.drawImage(img, 0, 0, size, size);
-
-            const data = ctx.getImageData(0, 0, size, size);
-            const px = data.data;
-
-            for (let i = 0; i < px.length; i += 4) {
-              const r = px[i], g = px[i + 1], b = px[i + 2], a = px[i + 3];
-              if (a > 10) {
-                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                if (lum < 215) {
-                  px[i] = 255;
-                  px[i + 1] = 255;
-                  px[i + 2] = 255;
-                  px[i + 3] = 255;
-                } else {
-                  px[i + 3] = 0;
-                }
+            const px = ctx.getImageData(0, 0, size, size);
+            for (let i = 0; i < px.data.length; i += 4) {
+              if (px.data[i + 3] > 10) {
+                const lum = 0.299 * px.data[i] + 0.587 * px.data[i + 1] + 0.114 * px.data[i + 2];
+                if (lum < 215) px.data[i] = px.data[i + 1] = px.data[i + 2] = px.data[i + 3] = 255;
+                else px.data[i + 3] = 0;
               }
             }
-
-            ctx.putImageData(data, 0, 0);
-
-            // Refuerzo de trazo para que a 16x16px no se pierda el sello
+            ctx.putImageData(px, 0, 0);
             const boost = document.createElement('canvas');
-            boost.width = size;
-            boost.height = size;
+            boost.width = boost.height = size;
             const bctx = boost.getContext('2d');
-            bctx.drawImage(c, 0, 0);
-            bctx.drawImage(c, -1, 0);
-            bctx.drawImage(c, 1, 0);
-            bctx.drawImage(c, 0, -1);
-            bctx.drawImage(c, 0, 1);
-
-            const url = boost.toDataURL('image/png');
-
-            document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach((el) => el.remove());
-
-            const link = document.createElement('link');
-            link.id = 'favicon-main';
-            link.rel = 'icon';
-            link.type = 'image/png';
-            link.href = `${url}#white-${Date.now()}`;
-            document.head.appendChild(link);
+            for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) bctx.drawImage(c, dx, dy);
+            const link = $('#favicon-main');
+            if (link) link.href = boost.toDataURL('image/png');
             faviconApplied = true;
           } catch {}
         };
@@ -1245,7 +1266,7 @@
       }
 
       // =====================================================================
-      // MOTOR DE SONIDO (SE ACTIVA AL PULSAR / INTERACTUAR)
+      // MOTOR DE SONIDO (WEB AUDIO API)
       // =====================================================================
       const SoundEngine = {
         ctx: null,
@@ -1253,9 +1274,7 @@
         ensureCtx() {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
           if (!this.ctx && AudioCtx) this.ctx = new AudioCtx();
-          if (this.ctx?.state === 'suspended') {
-            this.ctx.resume().catch(() => {});
-          }
+          if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
           return Boolean(this.ctx && this.ctx.state === 'running');
         },
         tone(type, freq, endFreq, dur, vol, delay = 0) {
@@ -1294,21 +1313,31 @@
         }
       };
 
+      // =====================================================================
+      // DETECCIÓN DE IMÁGENES EN /IMG Y PLACEHOLDERS
+      // =====================================================================
+      const imageAvailability = new Map();
+
+      function checkImageExists(rawSrc, onDone) {
+        if (!rawSrc) return onDone(false);
+        if (imageAvailability.has(rawSrc)) return onDone(imageAvailability.get(rawSrc));
+        const probe = new Image();
+        probe.onload = () => { imageAvailability.set(rawSrc, true); onDone(true); };
+        probe.onerror = () => { imageAvailability.set(rawSrc, false); onDone(false); };
+        probe.src = encodeURI(rawSrc);
+      }
+
       function paintBackdrop(ctx, w, h) {
-        const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+        const g = ctx.createRadialGradient(w * 0.5, h * 0.42, 32, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
         if (state.darkTheme) {
-          g.addColorStop(0, '#36393C');
-          g.addColorStop(0.65, '#252729');
-          g.addColorStop(1, '#161718');
+          g.addColorStop(0, '#36393C'); g.addColorStop(0.65, '#252729'); g.addColorStop(1, '#161718');
         } else {
-          g.addColorStop(0, '#9A9EA1');
-          g.addColorStop(0.65, '#7D8184');
-          g.addColorStop(1, '#5D6164');
+          g.addColorStop(0, '#9A9EA1'); g.addColorStop(0.65, '#7D8184'); g.addColorStop(1, '#5D6164');
         }
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
         ctx.fillStyle = state.darkTheme ? 'rgba(232, 232, 225, 0.08)' : 'rgba(20, 20, 20, 0.12)';
-        ctx.fillRect(0, h - 34, w, 34);
+        ctx.fillRect(0, h - 28, w, 28);
       }
 
       function paintMark(ctx, cx, cy, size) {
@@ -1317,56 +1346,81 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = state.darkTheme ? 'rgba(232, 232, 225, 0.12)' : 'rgba(232, 232, 225, 0.22)';
-        ctx.fillText('?', cx + 8, cy + 8);
+        ctx.fillText('?', cx + 6, cy + 6);
         ctx.fillStyle = state.darkTheme ? '#E8E8E1' : '#141414';
         ctx.fillText('?', cx, cy);
         ctx.restore();
       }
 
-      function renderMedia(id, src, alt, drawFn, extra = '') {
-        const el = document.getElementById(id);
-        if (!el) return;
-        if (src) {
-          el.innerHTML = `<img src="${encodeURI(src)}" alt="${alt}" />${extra}`;
-          return;
-        }
-        el.innerHTML = `<canvas width="1600" height="1000"></canvas>${extra}`;
+      function drawPlaceholderCanvas(el, drawFn, extra = '') {
+        el.innerHTML = `<canvas width="1280" height="800"></canvas>${extra}`;
         const ctx = el.querySelector('canvas').getContext('2d');
-        paintBackdrop(ctx, 1600, 1000);
-        if (drawFn) drawFn(ctx, 1600, 1000);
+        paintBackdrop(ctx, 1280, 800);
+        if (drawFn) drawFn(ctx, 1280, 800);
       }
 
-      function drawFighterMark(ctx, w, h) { paintMark(ctx, w * 0.5, h * 0.51, 380); }
+      function renderMedia(id, src, alt, drawFn, extra = '', onStatus = null) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const token = `${src || ''}|${alt}`;
+        el.dataset.renderToken = token;
+
+        if (!src) {
+          drawPlaceholderCanvas(el, drawFn, extra);
+          if (onStatus) onStatus(false);
+          return;
+        }
+
+        checkImageExists(src, (exists) => {
+          if (el.dataset.renderToken !== token) return;
+          if (!exists) {
+            drawPlaceholderCanvas(el, drawFn, extra);
+            if (onStatus) onStatus(false);
+            return;
+          }
+          const existingImg = el.querySelector('img');
+          if (existingImg && existingImg.dataset.rawSrc === src) {
+            existingImg.alt = alt;
+          } else {
+            el.innerHTML = `<img src="${encodeURI(src)}" data-raw-src="${src}" alt="${alt}" />${extra}`;
+            el.querySelector('img')?.decode?.().catch(() => {});
+          }
+          if (onStatus) onStatus(true);
+        });
+      }
+
+      const drawFighterMark = (ctx, w, h) => paintMark(ctx, w * 0.5, h * 0.51, 304);
       function drawVsArena(ctx, w, h) {
         ctx.strokeStyle = state.darkTheme ? '#E8E8E1' : '#141414';
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.moveTo(w * 0.5, 0);
         ctx.lineTo(w * 0.5, h);
         ctx.stroke();
-        paintMark(ctx, w * 0.25, h * 0.51, 310);
-        paintMark(ctx, w * 0.75, h * 0.51, 310);
+        paintMark(ctx, w * 0.25, h * 0.51, 248);
+        paintMark(ctx, w * 0.75, h * 0.51, 248);
       }
 
       function renderSeals() {
-        const t = T();
-        const html = `<img src="${encodeURI(ASSET_PATHS.seal)}" alt="${t.sealAlt}" />`;
-        $$('.seal-rotator').forEach((el) => { el.innerHTML = html; });
-        const credBtn = $('#credits-seal-trigger');
-        if (credBtn) credBtn.title = t.creditsSealTitle;
+        const encoded = encodeURI(ASSET_PATHS.seal);
+        $$('.seal-rotator').forEach((el) => {
+          const img = el.querySelector('img');
+          if (!img) el.innerHTML = `<img src="${encoded}" alt="${T().sealAlt}" />`;
+          else img.alt = T().sealAlt;
+        });
       }
 
       function bindActivate(el, fn) {
         if (!el) return;
         el.addEventListener('click', fn);
         el.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            fn(e);
-          }
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); }
         });
       }
 
+      // =====================================================================
+      // LIGHTBOX
+      // =====================================================================
       const lightbox = $('#kromo-lightbox');
       const lightboxMedia = $('#lightbox-media');
       const lightboxLabel = $('#lightbox-label');
@@ -1410,18 +1464,13 @@
       // =====================================================================
       const FightSandbox = (() => {
         const modal = $('#fight-modal');
-        const closeBtn = $('#btn-fight-close');
         const selectScreen = $('#char-select-screen');
         const selectGrid = $('#char-select-grid');
-        const selectedLabel = $('#selected-p1-label');
         const startFightBtn = $('#btn-start-fight');
-        const backSelectBtn = $('#btn-back-select');
         const arenaStage = $('#fight-arena-stage');
         const canvas = $('#game-canvas');
         const gctx = canvas.getContext('2d');
-        const W = 800;
-        const H = 500;
-        const FLOOR_Y = 425;
+        const W = 800, H = 500, FLOOR_Y = 425;
 
         const SPRITE_CONFIG = {
           idle: { src: 'sprites/krm01_idle.png', cols: 4, rows: 4, fps: 12 },
@@ -1432,32 +1481,18 @@
         const sheets = {};
         let assetsStarted = false;
 
-        function getP1Code() {
-          state.selectedFighterIdx = 0;
-          return 'KRM-01';
-        }
+        const getP1 = () => ROSTER_CATALOG[0];
 
         function renderSelectGrid() {
           state.selectedFighterIdx = 0;
-          const list = CHARACTERS_I18N.es;
-          if (selectedLabel) selectedLabel.textContent = `${list[0].num} // ${list[0].name}`;
+          patchDOM({ '#selected-p1-label': `${getP1().num} // ${getP1().es.name}` });
           if (!selectGrid) return;
-
-          selectGrid.innerHTML = list.map((item, idx) => {
-            const unlocked = idx === 0;
-            return `
-              <button
-                type="button"
-                class="char-slot-btn ${unlocked ? 'selected' : 'locked'}"
-                data-select-fighter="${idx}"
-                aria-pressed="${unlocked}"
-                ${unlocked ? '' : 'disabled aria-disabled="true"'}
-              >
-                <span class="char-slot-code">${item.id} // ${item.name}</span>
-                <span class="char-slot-sub">${unlocked ? item.shortArch : 'BLOQUEADO // BETA'}</span>
-              </button>
-            `;
-          }).join('');
+          selectGrid.innerHTML = ROSTER_CATALOG.map((item, idx) => `
+            <button type="button" class="char-slot-btn ${item.unlockedBeta ? 'selected' : 'locked'}"
+              data-select-fighter="${idx}" aria-pressed="${item.unlockedBeta}" ${item.unlockedBeta ? '' : 'disabled'}>
+              <span class="char-slot-code">${item.id} // ${item.es.name}</span>
+              <span class="char-slot-sub">${item.unlockedBeta ? item.es.shortArch : 'BLOQUEADO // BETA'}</span>
+            </button>`).join('');
         }
 
         function setPhase(phase) {
@@ -1471,22 +1506,18 @@
             if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
             clearInputs();
             renderSelectGrid();
-            const txtState = $('#txt-state');
-            if (txtState) txtState.textContent = `SELECT // P1: ${getP1Code()}`;
+            patchDOM({ '#txt-state': `SELECT // P1: ${getP1().id}` });
           } else {
             resetMatch();
             lastTime = performance.now();
-            if (!rafId) rafId = requestAnimationFrame(loop);
+            if (!rafId && !document.hidden) rafId = requestAnimationFrame(loop);
           }
         }
 
         function buildGridFrames(w, h, cols, rows, insetX = 0.14, insetY = 0.12) {
-          const cw = w / cols;
-          const ch = h / rows;
-          const frames = [];
+          const cw = w / cols, ch = h / rows, frames = [];
           for (let i = 0; i < cols * rows; i++) {
-            const c = i % cols;
-            const r = Math.floor(i / cols);
+            const c = i % cols, r = Math.floor(i / cols);
             const sx = Math.max(0, Math.round(c * cw + cw * insetX));
             const ex = Math.min(w, Math.round((c + 1) * cw - cw * insetX));
             const sy = Math.max(0, Math.round(r * ch + ch * insetY));
@@ -1499,8 +1530,7 @@
         function loadSheet(key, cfg) {
           const entry = { img: null, processed: null, frames: [], maxSpriteH: 90, loaded: false, cols: cfg.cols, rows: cfg.rows, fps: cfg.fps, w: 0, h: 0 };
           sheets[key] = entry;
-          const dotEl = $('#dot-' + key);
-          const txtEl = $('#txt-' + key);
+          const dotEl = $('#dot-' + key), txtEl = $('#txt-' + key);
 
           const img = new Image();
           img.onload = () => {
@@ -1511,54 +1541,39 @@
 
             try {
               const off = document.createElement('canvas');
-              off.width = entry.w;
-              off.height = entry.h;
+              off.width = entry.w; off.height = entry.h;
               const octx = off.getContext('2d');
               octx.drawImage(img, 0, 0);
-              const imgData = octx.getImageData(0, 0, entry.w, entry.h);
-              const px = imgData.data;
-
+              const px = octx.getImageData(0, 0, entry.w, entry.h).data;
               for (let i = 0; i < px.length; i += 4) {
+                if (px[i + 3] === 0) continue;
                 const r = px[i], g = px[i + 1], b = px[i + 2];
-                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-                if (lum < 26 && Math.max(r, g, b) - Math.min(r, g, b) < 16) px[i + 3] = 0;
+                if (r < 26 && g < 26 && b < 26 && Math.max(r, g, b) - Math.min(r, g, b) < 16) px[i + 3] = 0;
               }
-              octx.putImageData(imgData, 0, 0);
+              octx.putImageData(new ImageData(px, entry.w, entry.h), 0, 0);
               entry.processed = off;
 
-              const cw = entry.w / entry.cols;
-              const ch = entry.h / entry.rows;
-              const padX = Math.round(cw * 0.14);
+              const cw = entry.w / entry.cols, ch = entry.h / entry.rows, padX = Math.round(cw * 0.14);
               const detected = [];
               let tallest = 0;
-
               for (let idx = 0; idx < entry.cols * entry.rows; idx++) {
-                const col = idx % entry.cols;
-                const row = Math.floor(idx / entry.cols);
+                const col = idx % entry.cols, row = Math.floor(idx / entry.cols);
                 const cellCenterX = Math.round((col + 0.5) * cw);
-                const x0 = Math.max(0, Math.floor(col * cw) - padX);
-                const x1 = Math.min(entry.w - 1, Math.floor((col + 1) * cw) - 1 + padX);
-                const y0 = Math.max(0, Math.floor(row * ch) - 6);
-                const y1 = Math.min(entry.h - 1, Math.floor((row + 1) * ch) - 1 + 6);
-
+                const x0 = Math.max(0, Math.floor(col * cw) - padX), x1 = Math.min(entry.w - 1, Math.floor((col + 1) * cw) - 1 + padX);
+                const y0 = Math.max(0, Math.floor(row * ch) - 6), y1 = Math.min(entry.h - 1, Math.floor((row + 1) * ch) - 1 + 6);
                 let minX = x1 + 1, maxX = x0 - 1, minY = y1 + 1, maxY = y0 - 1;
                 for (let y = y0; y <= y1; y++) {
                   const rowOff = y * entry.w * 4;
                   for (let x = x0; x <= x1; x++) {
                     if (px[rowOff + x * 4 + 3] > 28) {
-                      if (x < minX) minX = x;
-                      if (x > maxX) maxX = x;
-                      if (y < minY) minY = y;
-                      if (y > maxY) maxY = y;
+                      if (x < minX) minX = x; if (x > maxX) maxX = x;
+                      if (y < minY) minY = y; if (y > maxY) maxY = y;
                     }
                   }
                 }
-
                 if (maxX >= minX && maxY >= minY) {
-                  const sx = Math.max(0, minX - 2);
-                  const sy = Math.max(0, minY - 2);
-                  const ex = Math.min(entry.w - 1, maxX + 2);
-                  const ey = Math.min(entry.h - 1, maxY + 2);
+                  const sx = Math.max(0, minX - 2), sy = Math.max(0, minY - 2);
+                  const ex = Math.min(entry.w - 1, maxX + 2), ey = Math.min(entry.h - 1, maxY + 2);
                   const fh = ey - sy + 1;
                   if (fh > tallest) tallest = fh;
                   detected.push({ sx, sy, sw: Math.max(1, ex - sx + 1), sh: fh, anchorX: cellCenterX - sx });
@@ -1566,12 +1581,9 @@
                   detected.push(entry.frames[idx]);
                 }
               }
-
               entry.frames = detected;
               if (tallest > 0) entry.maxSpriteH = tallest;
-            } catch {
-              entry.processed = null;
-            }
+            } catch { entry.processed = null; }
 
             entry.loaded = true;
             if (dotEl) dotEl.classList.add('ok');
@@ -1582,7 +1594,6 @@
             if (dotEl) dotEl.classList.add('err');
             if (txtEl) txtEl.textContent = `${cfg.src} (no encontrado)`;
           };
-
           img.src = encodeURI(cfg.src);
         }
 
@@ -1609,9 +1620,9 @@
         const callout = { text: '', timer: 0, color: '#E5B822' };
         let slashes = [], sparks = [];
 
-        function makeFighter(id, x, facing) {
+        function makeFighter(catItem, x, facing) {
           return {
-            id, x, y: FLOOR_Y, vx: 0, vy: 0, facing,
+            id: catItem.id, palette: catItem.palette, x, y: FLOOR_Y, vx: 0, vy: 0, facing,
             hp: 100, maxHp: 100, meter: 0, maxMeter: 100,
             grounded: true, crouching: false, defending: false, stunnedGuardBreak: 0,
             dashTimer: 0, dashCooldown: 0, currentMove: null, moveTimer: 0,
@@ -1620,49 +1631,28 @@
           };
         }
 
-        let p1 = makeFighter('KRM-01', 210, 1);
-        let p2 = makeFighter('KRM-02', 590, -1);
+        let p1 = makeFighter(ROSTER_CATALOG[0], 210, 1);
+        let p2 = makeFighter(ROSTER_CATALOG[1], 590, -1);
         let aiTimer = 0.25, aiMove = 0, aiGuard = false;
 
-        function setCallout(text, color = '#E5B822') {
-          callout.text = text;
-          callout.timer = 0.65;
-          callout.color = color;
-        }
-
-        function triggerShake(intensity, duration) {
-          shakeIntensity = Math.max(shakeIntensity, intensity);
-          shakeTimer = Math.max(shakeTimer, duration);
-        }
+        function setCallout(text, color = '#E5B822') { callout.text = text; callout.timer = 0.65; callout.color = color; }
+        function triggerShake(intensity, duration) { shakeIntensity = Math.max(shakeIntensity, intensity); shakeTimer = Math.max(shakeTimer, duration); }
 
         function resetMatch() {
-          p1 = makeFighter(getP1Code(), 210, 1);
-          p2 = makeFighter('KRM-02', 590, -1);
-          slashes = [];
-          sparks = [];
-          callout.timer = 0;
-          hitstopTimer = 0;
-          shakeTimer = 0;
-          aiTimer = 0.25;
-          aiMove = 0;
-          aiGuard = false;
+          p1 = makeFighter(getP1(), 210, 1);
+          p2 = makeFighter(ROSTER_CATALOG[1], 590, -1);
+          slashes = []; sparks = [];
+          callout.timer = 0; hitstopTimer = 0; shakeTimer = 0;
+          aiTimer = 0.25; aiMove = 0; aiGuard = false;
         }
 
-        function canAct(f) {
-          return !f.ko && f.knockdownTimer <= 0 && f.hitstunTimer <= 0 && f.stunnedGuardBreak <= 0;
-        }
+        const canAct = (f) => !f.ko && f.knockdownTimer <= 0 && f.hitstunTimer <= 0 && f.stunnedGuardBreak <= 0;
 
         function triggerDash(f, dir) {
           if (!f.grounded || !canAct(f) || f.dashCooldown > 0 || f.dashTimer > 0) return;
           const d = dir || f.facing;
-          f.facing = d;
-          f.currentMove = null;
-          f.moveTimer = 0;
-          f.defending = false;
-          f.crouching = false;
-          f.dashTimer = 0.15;
-          f.dashCooldown = 0.36;
-          f.vx = d * 560;
+          f.facing = d; f.currentMove = null; f.moveTimer = 0; f.defending = false; f.crouching = false;
+          f.dashTimer = 0.15; f.dashCooldown = 0.36; f.vx = d * 560;
           sparks.push({ x: f.x, y: f.y - 16, r: 10, timer: 0.14, color: '#E8E8E1' });
         }
 
@@ -1671,27 +1661,13 @@
           if (!spec || !canAct(f)) return;
           if (moveKey === 'SUPER') {
             if (f.meter < f.maxMeter) return;
-            f.meter = 0;
-            hitstopTimer = 0.08;
-            triggerShake(8, 0.22);
+            f.meter = 0; hitstopTimer = 0.08; triggerShake(8, 0.22);
             setCallout('KROMO OVERDRIVE!', '#1D8FE1');
           }
-          f.currentMove = moveKey;
-          f.moveTimer = spec.duration;
-          f.moveDidHit = false;
-          f.queuedLight = false;
-          f.dashTimer = 0;
-          f.defending = false;
-          f.crouching = false;
+          f.currentMove = moveKey; f.moveTimer = spec.duration; f.moveDidHit = false; f.queuedLight = false;
+          f.dashTimer = 0; f.defending = false; f.crouching = false;
           f.vx = f.facing * (moveKey === 'SUPER' ? 290 : (moveKey === 'HEAVY' ? 140 : 85));
-          slashes.push({
-            x: f.x + f.facing * (spec.reach * 0.72),
-            y: f.y - 46,
-            dir: f.facing,
-            radius: spec.reach * 0.48,
-            isSuper: moveKey === 'SUPER',
-            timer: 0.16
-          });
+          slashes.push({ x: f.x + f.facing * (spec.reach * 0.72), y: f.y - 46, dir: f.facing, radius: spec.reach * 0.48, isSuper: moveKey === 'SUPER', timer: 0.16 });
         }
 
         function pressLightAttack(f) {
@@ -1699,8 +1675,7 @@
           if (!f.currentMove) return startMove(f, 'LIGHT_1');
           const curSpec = MOVES[f.currentMove];
           if (curSpec?.nextMove) {
-            const elapsed = curSpec.duration - f.moveTimer;
-            if (f.moveTimer <= curSpec.cancelWindow && elapsed >= 0.05) startMove(f, curSpec.nextMove);
+            if (f.moveTimer <= curSpec.cancelWindow && (curSpec.duration - f.moveTimer) >= 0.05) startMove(f, curSpec.nextMove);
             else f.queuedLight = true;
           }
         }
@@ -1730,33 +1705,22 @@
           }
 
           if (defender.defending && spec.guardBreak) {
-            defender.defending = false;
-            defender.stunnedGuardBreak = 0.65;
-            setCallout('GUARD BREAK!', '#E5B822');
-            triggerShake(6, 0.16);
+            defender.defending = false; defender.stunnedGuardBreak = 0.65;
+            setCallout('GUARD BREAK!', '#E5B822'); triggerShake(6, 0.16);
           }
 
-          const mult = isCounter ? 1.35 : 1.0;
-          defender.hp = Math.max(0, defender.hp - Math.max(1, Math.round(spec.damage * mult)));
+          defender.hp = Math.max(0, defender.hp - Math.max(1, Math.round(spec.damage * (isCounter ? 1.35 : 1))));
           attacker.meter = Math.min(attacker.maxMeter, attacker.meter + spec.meterGain);
           defender.meter = Math.min(defender.maxMeter, defender.meter + 8);
           attacker.comboCount = attacker.comboTimer > 0 ? attacker.comboCount + 1 : 1;
           attacker.comboTimer = 0.95;
 
-          if (isCounter) {
-            setCallout('COUNTER!', '#C82828');
-            hitstopTimer = 0.09;
-            triggerShake(7, 0.18);
-          } else if (spec.knockdown) {
+          if (isCounter) { setCallout('COUNTER!', '#C82828'); hitstopTimer = 0.09; triggerShake(7, 0.18); }
+          else if (spec.knockdown) {
             defender.knockdownTimer = 0.65;
             setCallout(attacker.comboCount >= 2 ? `${attacker.comboCount} HIT KNOCKDOWN!` : 'KNOCKDOWN!', '#E5B822');
-            hitstopTimer = 0.08;
-            triggerShake(7, 0.2);
-          } else {
-            defender.hitstunTimer = spec.hitstun;
-            hitstopTimer = 0.05;
-            triggerShake(3.5, 0.1);
-          }
+            hitstopTimer = 0.08; triggerShake(7, 0.2);
+          } else { defender.hitstunTimer = spec.hitstun; hitstopTimer = 0.05; triggerShake(3.5, 0.1); }
 
           defender.x = Math.max(64, Math.min(W - 64, defender.x + attacker.facing * spec.push));
           sparks.push({ x: defender.x, y: defender.y - 48, r: spec.knockdown ? 22 : 15, timer: 0.15, color: isCounter ? '#C82828' : '#E5B822' });
@@ -1764,58 +1728,37 @@
         }
 
         function updateFighter(f, dir, dt) {
-          if (f.comboTimer > 0) {
-            f.comboTimer = Math.max(0, f.comboTimer - dt);
-            if (f.comboTimer === 0) f.comboCount = 0;
-          }
+          if (f.comboTimer > 0) { f.comboTimer = Math.max(0, f.comboTimer - dt); if (!f.comboTimer) f.comboCount = 0; }
           if (f.dashCooldown > 0) f.dashCooldown = Math.max(0, f.dashCooldown - dt);
           if (f.stunnedGuardBreak > 0) f.stunnedGuardBreak = Math.max(0, f.stunnedGuardBreak - dt);
           if (f.knockdownTimer > 0) f.knockdownTimer = Math.max(0, f.knockdownTimer - dt);
           if (f.hitstunTimer > 0) f.hitstunTimer = Math.max(0, f.hitstunTimer - dt);
 
           if (f.ko || f.knockdownTimer > 0 || f.stunnedGuardBreak > 0) {
-            f.vx *= 0.8;
-            f.currentMove = null;
-            f.defending = false;
-            f.crouching = false;
-          } else if (f.hitstunTimer > 0) {
-            f.vx *= 0.84;
-            f.currentMove = null;
-          } else if (f.dashTimer > 0) {
-            f.dashTimer = Math.max(0, f.dashTimer - dt);
-          } else if (f.currentMove) {
+            f.vx *= 0.8; f.currentMove = null; f.defending = false; f.crouching = false;
+          } else if (f.hitstunTimer > 0) { f.vx *= 0.84; f.currentMove = null; }
+          else if (f.dashTimer > 0) f.dashTimer = Math.max(0, f.dashTimer - dt);
+          else if (f.currentMove) {
             const spec = MOVES[f.currentMove];
-            f.moveTimer -= dt;
-            f.vx *= 0.85;
+            f.moveTimer -= dt; f.vx *= 0.85;
             if (f.queuedLight && spec.nextMove && f.moveTimer <= spec.cancelWindow) startMove(f, spec.nextMove);
             else if (f.moveTimer <= 0) { f.currentMove = null; f.moveTimer = 0; }
           } else if (!f.defending && !f.crouching) {
             if (dir !== 0) { f.vx = dir * 255; f.facing = dir; }
             else f.vx = 0;
-          } else {
-            f.vx = 0;
-          }
+          } else f.vx = 0;
 
-          f.x += f.vx * dt;
+          f.x = Math.max(64, Math.min(W - 64, f.x + f.vx * dt));
           if (!f.grounded) {
-            f.vy += 1420 * dt;
-            f.y += f.vy * dt;
+            f.vy += 1420 * dt; f.y += f.vy * dt;
             if (f.y >= FLOOR_Y) { f.y = FLOOR_Y; f.vy = 0; f.grounded = true; }
           }
-          f.x = Math.max(64, Math.min(W - 64, f.x));
         }
 
         function updateAI(dt) {
-          if (!options.vsAI || p1.ko || !canAct(p2)) {
-            aiMove = 0;
-            p2.defending = false;
-            return;
-          }
-          const dx = p1.x - p2.x;
-          const absDx = Math.abs(dx);
-          const dir = dx >= 0 ? 1 : -1;
+          if (!options.vsAI || p1.ko || !canAct(p2)) { aiMove = 0; p2.defending = false; return; }
+          const dx = p1.x - p2.x, absDx = Math.abs(dx), dir = dx >= 0 ? 1 : -1;
           if (!p2.currentMove && p2.dashTimer <= 0) p2.facing = dir;
-
           aiTimer -= dt;
           if (aiTimer <= 0) {
             aiTimer = 0.24 + Math.random() * 0.22;
@@ -1830,9 +1773,7 @@
                 else if (r < 0.55) { pressLightAttack(p2); if (Math.random() < 0.65) p2.queuedLight = true; }
                 else if (r < 0.72) startMove(p2, 'HEAVY');
                 aiMove = 0;
-              } else {
-                aiMove = r > 0.85 ? -dir : 0;
-              }
+              } else aiMove = r > 0.85 ? -dir : 0;
             }
           }
           p2.defending = Boolean(aiGuard && p2.grounded && !p2.currentMove && p2.dashTimer <= 0);
@@ -1840,10 +1781,7 @@
 
         function update(dt) {
           if (callout.timer > 0) callout.timer = Math.max(0, callout.timer - dt);
-          if (shakeTimer > 0) {
-            shakeTimer = Math.max(0, shakeTimer - dt);
-            if (shakeTimer === 0) shakeIntensity = 0;
-          }
+          if (shakeTimer > 0) { shakeTimer = Math.max(0, shakeTimer - dt); if (!shakeTimer) shakeIntensity = 0; }
           slashes = slashes.filter((s) => (s.timer -= dt) > 0);
           sparks = sparks.filter((sp) => { sp.timer -= dt; sp.r += 90 * dt; return sp.timer > 0; });
           if (hitstopTimer > 0) { hitstopTimer = Math.max(0, hitstopTimer - dt); return; }
@@ -1852,11 +1790,7 @@
           p1.defending = Boolean(canActP1 && gKeys.defend && p1.grounded);
           p1.crouching = Boolean(canActP1 && !p1.defending && gKeys.crouch && p1.grounded);
 
-          if (gKeys.jump && !gLatches.jump && canActP1 && !p1.crouching) {
-            p1.vy = -490;
-            p1.grounded = false;
-            gLatches.jump = true;
-          }
+          if (gKeys.jump && !gLatches.jump && canActP1 && !p1.crouching) { p1.vy = -490; p1.grounded = false; gLatches.jump = true; }
           if (!gKeys.jump) gLatches.jump = false;
 
           const dir = (gKeys.right ? 1 : 0) - (gKeys.left ? 1 : 0);
@@ -1867,39 +1801,27 @@
           resolveHit(p2, p1);
         }
 
-        function drawDummy8Bit(f, jacketColor) {
-          const px = 4;
-          const isDown = f.ko || f.knockdownTimer > 0;
+        function drawDummy8Bit(f) {
+          const px = 4, pal = f.palette || { jacket: '#3A322D', pants: '#1B1D20', hair: '#141414' };
           const crouch = f.crouching ? 6 * px : 0;
-          const x = Math.round(f.x - 7 * px);
-          const y = Math.round(f.y - 22 * px + crouch);
+          const x = Math.round(f.x - 7 * px), y = Math.round(f.y - 22 * px + crouch);
           gctx.save();
-          if (isDown) {
-            gctx.fillStyle = jacketColor;
-            gctx.fillRect(Math.round(f.x) - 36, Math.round(f.y) - 14, 72, 12);
-            gctx.restore();
-            return;
+          if (f.ko || f.knockdownTimer > 0) {
+            gctx.fillStyle = pal.jacket; gctx.fillRect(Math.round(f.x) - 36, Math.round(f.y) - 14, 72, 12);
+            gctx.restore(); return;
           }
           if (f.facing === -1) { gctx.translate(Math.round(f.x) * 2, 0); gctx.scale(-1, 1); }
-          gctx.fillStyle = jacketColor;
-          gctx.fillRect(x + 3 * px, y + 7 * px, 8 * px, 8 * px);
-          gctx.fillStyle = '#1B1D20';
-          gctx.fillRect(x + 3 * px, y + 15 * px, 3 * px, 7 * px - crouch);
-          gctx.fillRect(x + 8 * px, y + 15 * px, 3 * px, 7 * px - crouch);
-          gctx.fillStyle = '#D9A179';
-          gctx.fillRect(x + 3 * px, y + px, 8 * px, 6 * px);
-          gctx.fillStyle = '#141414';
-          gctx.fillRect(x + 3 * px, y, 9 * px, 2 * px);
+          gctx.fillStyle = pal.jacket; gctx.fillRect(x + 3 * px, y + 7 * px, 8 * px, 8 * px);
+          gctx.fillStyle = pal.pants; gctx.fillRect(x + 3 * px, y + 15 * px, 3 * px, 7 * px - crouch); gctx.fillRect(x + 8 * px, y + 15 * px, 3 * px, 7 * px - crouch);
+          gctx.fillStyle = '#D9A179'; gctx.fillRect(x + 3 * px, y + px, 8 * px, 6 * px);
+          gctx.fillStyle = pal.hair; gctx.fillRect(x + 3 * px, y, 9 * px, 2 * px);
           gctx.restore();
         }
 
         function drawKrm01Sprite(f) {
           const moving = Math.abs(f.vx) > 5 || !f.grounded || Boolean(f.currentMove) || f.dashTimer > 0;
           const sheet = (moving && sheets.walk?.loaded) ? sheets.walk : sheets.idle;
-          if (!sheet?.loaded || !sheet.frames.length) {
-            drawDummy8Bit(f, '#E5B822');
-            return 'FALLBACK';
-          }
+          if (!sheet?.loaded || !sheet.frames.length) { drawDummy8Bit(f); return 'FALLBACK'; }
 
           const total = sheet.cols * sheet.rows;
           let frameIdx = 0;
@@ -1913,8 +1835,7 @@
           const knockFactor = (f.ko || f.knockdownTimer > 0) ? 0.55 : (f.crouching ? 0.76 : 1);
           const targetH = Math.round(options.charHeight * knockFactor);
           const scale = targetH / Math.max(1, baseHeight);
-          const dw = Math.max(1, Math.round(frame.sw * scale));
-          const dh = Math.max(1, Math.round(frame.sh * scale));
+          const dw = Math.max(1, Math.round(frame.sw * scale)), dh = Math.max(1, Math.round(frame.sh * scale));
           const anchorOffset = Math.round((frame.anchorX || frame.sw * 0.5) * scale);
           const drawY = Math.round(f.y - dh);
           const sourceImg = (options.removeDarkBg && sheet.processed) ? sheet.processed : sheet.img;
@@ -1922,8 +1843,7 @@
           gctx.save();
           gctx.imageSmoothingEnabled = false;
           if (f.facing === -1) {
-            gctx.translate(Math.round(f.x), drawY);
-            gctx.scale(-1, 1);
+            gctx.translate(Math.round(f.x), drawY); gctx.scale(-1, 1);
             gctx.drawImage(sourceImg, frame.sx, frame.sy, frame.sw, frame.sh, -anchorOffset, 0, dw, dh);
           } else {
             gctx.drawImage(sourceImg, frame.sx, frame.sy, frame.sw, frame.sh, Math.round(f.x - anchorOffset), drawY, dw, dh);
@@ -1935,16 +1855,18 @@
         }
 
         function drawGauge(x, y, w, h, ratio, label, fillColor) {
-          gctx.fillStyle = '#E8E8E1';
-          gctx.fillRect(x, y, w, h);
-          gctx.strokeStyle = '#141414';
-          gctx.lineWidth = 2;
-          gctx.strokeRect(x, y, w, h);
-          gctx.fillStyle = fillColor;
-          gctx.fillRect(x + 2, y + 2, Math.max(0, (w - 4) * ratio), h - 4);
-          gctx.fillStyle = '#141414';
-          gctx.font = '700 10.5px "Space Mono", monospace';
-          gctx.fillText(label, x, y - 5);
+          gctx.fillStyle = '#E8E8E1'; gctx.fillRect(x, y, w, h);
+          gctx.strokeStyle = '#141414'; gctx.lineWidth = 2; gctx.strokeRect(x, y, w, h);
+          gctx.fillStyle = fillColor; gctx.fillRect(x + 2, y + 2, Math.max(0, (w - 4) * ratio), h - 4);
+          gctx.fillStyle = '#141414'; gctx.font = '700 10.5px "Space Mono", monospace'; gctx.fillText(label, x, y - 5);
+        }
+
+        function drawTagBox({ x, y, w, h, bg = '#141414', fg = '#E5B822', border = null, font, text, align = 'left' }) {
+          gctx.fillStyle = bg; gctx.fillRect(x, y, w, h);
+          if (border) { gctx.strokeStyle = border; gctx.lineWidth = 1; gctx.strokeRect(x, y, w, h); }
+          gctx.fillStyle = fg; gctx.font = font; gctx.textAlign = align;
+          gctx.fillText(text, align === 'center' ? x + w * 0.5 : x + 10, y + h * 0.5 + 4);
+          gctx.textAlign = 'left';
         }
 
         function renderGame() {
@@ -1952,139 +1874,83 @@
           if (shakeTimer > 0) gctx.translate((Math.random() - 0.5) * shakeIntensity * 2, (Math.random() - 0.5) * shakeIntensity * 2);
 
           paintBackdrop(gctx, W, H);
-          gctx.fillStyle = state.darkTheme ? '#1A1C1E' : '#5A5E61';
-          gctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
-          gctx.strokeStyle = state.darkTheme ? '#E8E8E1' : '#141414';
-          gctx.lineWidth = 2;
-          gctx.beginPath();
-          gctx.moveTo(0, FLOOR_Y);
-          gctx.lineTo(W, FLOOR_Y);
-          gctx.stroke();
+          gctx.fillStyle = state.darkTheme ? '#1A1C1E' : '#5A5E61'; gctx.fillRect(0, FLOOR_Y, W, H - FLOOR_Y);
+          gctx.strokeStyle = state.darkTheme ? '#E8E8E1' : '#141414'; gctx.lineWidth = 2;
+          gctx.beginPath(); gctx.moveTo(0, FLOOR_Y); gctx.lineTo(W, FLOOR_Y); gctx.stroke();
 
           drawGauge(30, 32, 240, 16, p1.hp / p1.maxHp, `P1 // ${p1.id}`, p1.hp > 40 ? '#24A148' : (p1.hp > 20 ? '#E5B822' : '#C82828'));
           drawGauge(30, 66, 170, 9, p1.meter / p1.maxMeter, `SÚPER ${Math.floor(p1.meter)}%`, p1.meter >= 100 ? '#E5B822' : '#1D8FE1');
-          drawGauge(W - 270, 32, 240, 16, p2.hp / p2.maxHp, 'P2 // KRM-02', p2.hp > 40 ? '#24A148' : (p2.hp > 20 ? '#E5B822' : '#C82828'));
+          drawGauge(W - 270, 32, 240, 16, p2.hp / p2.maxHp, `P2 // ${p2.id}`, p2.hp > 40 ? '#24A148' : (p2.hp > 20 ? '#E5B822' : '#C82828'));
           drawGauge(W - 200, 66, 170, 9, p2.meter / p2.maxMeter, `SÚPER ${Math.floor(p2.meter)}%`, p2.meter >= 100 ? '#E5B822' : '#1D8FE1');
 
-          gctx.fillStyle = state.darkTheme ? '#E8E8E1' : '#141414';
-          gctx.font = '700 16px "Space Grotesk", sans-serif';
-          gctx.textAlign = 'center';
-          gctx.fillText('VS', W * 0.5, 44);
-          gctx.textAlign = 'left';
+          gctx.fillStyle = state.darkTheme ? '#E8E8E1' : '#141414'; gctx.font = '700 16px "Space Grotesk", sans-serif'; gctx.textAlign = 'center';
+          gctx.fillText('VS', W * 0.5, 44); gctx.textAlign = 'left';
 
           gctx.fillStyle = 'rgba(20,20,20,0.35)';
-          [p1.x, p2.x].forEach((fx) => {
-            gctx.beginPath();
-            gctx.ellipse(fx, FLOOR_Y, 24, 4, 0, 0, Math.PI * 2);
-            gctx.fill();
-          });
+          [p1.x, p2.x].forEach((fx) => { gctx.beginPath(); gctx.ellipse(fx, FLOOR_Y, 24, 4, 0, 0, Math.PI * 2); gctx.fill(); });
 
-          drawDummy8Bit(p2, '#3A322D');
+          drawDummy8Bit(p2);
           const stateLabel = drawKrm01Sprite(p1);
 
           slashes.forEach((s) => {
-            gctx.save();
-            gctx.strokeStyle = s.isSuper ? '#E5B822' : '#E8E8E1';
-            gctx.lineWidth = s.isSuper ? 6 : 4;
-            gctx.beginPath();
+            gctx.save(); gctx.strokeStyle = s.isSuper ? '#E5B822' : '#E8E8E1'; gctx.lineWidth = s.isSuper ? 6 : 4; gctx.beginPath();
             if (s.dir === 1) gctx.arc(s.x - 12, s.y, s.radius, -0.9, 0.9);
             else gctx.arc(s.x + 12, s.y, s.radius, Math.PI - 0.9, Math.PI + 0.9);
-            gctx.stroke();
-            gctx.restore();
+            gctx.stroke(); gctx.restore();
           });
 
           sparks.forEach((sp) => {
-            gctx.save();
-            gctx.strokeStyle = sp.color;
-            gctx.lineWidth = 2.5;
+            gctx.save(); gctx.strokeStyle = sp.color; gctx.lineWidth = 2.5;
             gctx.strokeRect(Math.round(sp.x - sp.r), Math.round(sp.y - sp.r), Math.round(sp.r * 2), Math.round(sp.r * 2));
             gctx.restore();
           });
 
-          if (p1.comboCount >= 2) {
-            gctx.fillStyle = '#141414';
-            gctx.fillRect(30, 96, 148, 30);
-            gctx.fillStyle = '#E5B822';
-            gctx.font = '700 15px "Space Mono", monospace';
-            gctx.fillText(`${p1.comboCount} HITS COMBO`, 40, 116);
-          }
-
-          if (callout.timer > 0) {
-            gctx.fillStyle = '#141414';
-            gctx.fillRect(W * 0.5 - 125, 118, 250, 28);
-            gctx.fillStyle = callout.color;
-            gctx.font = '700 12px "Space Mono", monospace';
-            gctx.textAlign = 'center';
-            gctx.fillText(callout.text, W * 0.5, 136);
-            gctx.textAlign = 'left';
-          }
-
+          if (p1.comboCount >= 2) drawTagBox({ x: 30, y: 96, w: 148, h: 30, font: '700 15px "Space Mono", monospace', text: `${p1.comboCount} HITS COMBO` });
+          if (callout.timer > 0) drawTagBox({ x: W * 0.5 - 125, y: 118, w: 250, h: 28, fg: callout.color, font: '700 12px "Space Mono", monospace', text: callout.text, align: 'center' });
           [p1, p2].forEach((f) => {
-            if (!f.defending) return;
-            const topY = Math.round(f.y - options.charHeight - 22);
-            gctx.fillStyle = '#E8E8E1';
-            gctx.fillRect(Math.round(f.x) - 38, topY, 76, 16);
-            gctx.strokeStyle = '#141414';
-            gctx.strokeRect(Math.round(f.x) - 38, topY, 76, 16);
-            gctx.fillStyle = '#141414';
-            gctx.font = '700 9.5px "Space Mono", monospace';
-            gctx.textAlign = 'center';
-            gctx.fillText('GUARDIA', Math.round(f.x), topY + 11);
-            gctx.textAlign = 'left';
+            if (f.defending) drawTagBox({ x: Math.round(f.x) - 38, y: Math.round(f.y - options.charHeight - 22), w: 76, h: 16, bg: '#E8E8E1', fg: '#141414', border: '#141414', font: '700 9.5px "Space Mono", monospace', text: 'GUARDIA', align: 'center' });
           });
+          if (p1.ko || p2.ko) drawTagBox({ x: W * 0.5 - 180, y: H * 0.42 - 22, w: 360, h: 44, font: '700 13px "Space Mono", monospace', text: p2.ko ? 'K.O. // VICTORIA P1 — REINICIAR' : 'K.O. // VICTORIA P2 — REINICIAR', align: 'center' });
 
-          if (p1.ko || p2.ko) {
-            gctx.fillStyle = '#141414';
-            gctx.fillRect(W * 0.5 - 180, H * 0.42 - 22, 360, 44);
-            gctx.fillStyle = '#E5B822';
-            gctx.font = '700 13px "Space Mono", monospace';
-            gctx.textAlign = 'center';
-            gctx.fillText(p2.ko ? 'K.O. // VICTORIA P1 — REINICIAR' : 'K.O. // VICTORIA P2 — REINICIAR', W * 0.5, H * 0.42 + 4);
-            gctx.textAlign = 'left';
-          }
-
-          const txtState = $('#txt-state');
-          if (txtState) txtState.textContent = `P1: ${stateLabel}`;
+          patchDOM({ '#txt-state': `P1: ${stateLabel}` });
           gctx.restore();
         }
 
         function loop(now) {
-          if (!state.fightOpen || state.fightPhase !== 'arena') return;
+          if (!state.fightOpen || state.fightPhase !== 'arena' || document.hidden) { rafId = null; return; }
           const dt = Math.min(0.05, (now - lastTime) / 1000);
-          lastTime = now;
-          animClock += dt;
-          update(dt);
-          renderGame();
+          lastTime = now; animClock += dt;
+          update(dt); renderGame();
           rafId = requestAnimationFrame(loop);
         }
 
+        function resumeLoop() {
+          if (state.fightOpen && state.fightPhase === 'arena' && !rafId && !document.hidden) {
+            lastTime = performance.now(); rafId = requestAnimationFrame(loop);
+          }
+        }
+
         function clearInputs() {
-          gKeys.left = gKeys.right = gKeys.jump = gKeys.crouch = gKeys.defend = false;
-          gLatches.jump = gLatches.light = gLatches.heavy = gLatches.superMove = gLatches.dash = false;
+          Object.keys(gKeys).forEach((k) => { gKeys[k] = false; });
+          Object.keys(gLatches).forEach((k) => { gLatches[k] = false; });
         }
 
         function open() {
           if (state.fightOpen) return;
           closeLightbox(false);
           ensureSpritesLoaded();
-          state.selectedFighterIdx = 0;
-          state.fightOpen = true;
+          state.selectedFighterIdx = 0; state.fightOpen = true;
           if (grain) grain.style.display = 'none';
-          modal.classList.add('open');
-          modal.setAttribute('aria-hidden', 'false');
-          SoundEngine.play('toggleOn');
-          setPhase('select');
-          startFightBtn.focus();
+          modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false');
+          SoundEngine.play('toggleOn'); setPhase('select'); startFightBtn.focus();
         }
 
         function close() {
           if (!state.fightOpen) return;
-          state.fightOpen = false;
-          state.fightPhase = 'select';
+          state.fightOpen = false; state.fightPhase = 'select';
           if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
           clearInputs();
-          modal.classList.remove('open');
-          modal.setAttribute('aria-hidden', 'true');
+          modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
           if (grain) grain.style.display = 'block';
           const trigger = $('#credits-seal-trigger');
           if (trigger && document.contains(trigger)) trigger.focus();
@@ -2092,7 +1958,23 @@
         }
 
         startFightBtn.addEventListener('click', () => { state.selectedFighterIdx = 0; SoundEngine.play('select'); setPhase('arena'); });
-        backSelectBtn.addEventListener('click', () => { state.selectedFighterIdx = 0; SoundEngine.play('select'); setPhase('select'); });
+
+        const toolbarActions = {
+          'back-select': () => { state.selectedFighterIdx = 0; SoundEngine.play('select'); setPhase('select'); },
+          'mode': (btn) => { options.vsAI = !options.vsAI; btn.textContent = options.vsAI ? '[MODO: VS IA]' : '[MODO: DUMMY]'; btn.classList.toggle('active', options.vsAI); },
+          'fps-down': () => Object.values(sheets).forEach((s) => { if (s) s.fps = Math.max(2, s.fps - 2); }),
+          'fps-up': () => Object.values(sheets).forEach((s) => { if (s) s.fps = Math.min(30, s.fps + 2); }),
+          'scale-down': () => { options.charHeight = Math.max(56, options.charHeight - 6); },
+          'scale-up': () => { options.charHeight = Math.min(150, options.charHeight + 6); },
+          'blend': (btn) => { options.removeDarkBg = !options.removeDarkBg; btn.textContent = options.removeDarkBg ? '[FONDO: OCULTO]' : '[FONDO: VISIBLE]'; btn.classList.toggle('active', options.removeDarkBg); },
+          'reset': () => { state.selectedFighterIdx = 0; if (state.fightPhase === 'select') setPhase('arena'); else resetMatch(); },
+          'close': close
+        };
+
+        $('#fight-toolbar').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-f-action]');
+          if (btn && toolbarActions[btn.dataset.fAction]) toolbarActions[btn.dataset.fAction](btn);
+        });
 
         function handleFightKey(e, isDown) {
           if (!state.fightOpen) return;
@@ -2103,212 +1985,199 @@
           switch (e.code) {
             case 'KeyA':
               if (isDown && !gKeys.left && now - lastTap.left < 240) triggerDash(p1, -1);
-              if (isDown) lastTap.left = now;
-              gKeys.left = isDown;
-              break;
+              if (isDown) lastTap.left = now; gKeys.left = isDown; break;
             case 'KeyD':
               if (isDown && !gKeys.right && now - lastTap.right < 240) triggerDash(p1, 1);
-              if (isDown) lastTap.right = now;
-              gKeys.right = isDown;
-              break;
+              if (isDown) lastTap.right = now; gKeys.right = isDown; break;
             case 'KeyW': gKeys.jump = isDown; break;
             case 'KeyS': gKeys.crouch = isDown; break;
             case 'KeyK': gKeys.defend = isDown; break;
-            case 'KeyJ':
-              if (isDown && !gLatches.light) pressLightAttack(p1);
-              gLatches.light = isDown;
-              break;
-            case 'KeyU':
-              if (isDown && !gLatches.heavy) startMove(p1, 'HEAVY');
-              gLatches.heavy = isDown;
-              break;
-            case 'KeyI':
-              if (isDown && !gLatches.superMove) startMove(p1, 'SUPER');
-              gLatches.superMove = isDown;
-              break;
-            case 'KeyL':
-            case 'ShiftLeft':
-              if (isDown && !gLatches.dash) triggerDash(p1, p1.facing);
-              gLatches.dash = isDown;
-              break;
+            case 'KeyJ': if (isDown && !gLatches.light) pressLightAttack(p1); gLatches.light = isDown; break;
+            case 'KeyU': if (isDown && !gLatches.heavy) startMove(p1, 'HEAVY'); gLatches.heavy = isDown; break;
+            case 'KeyI': if (isDown && !gLatches.superMove) startMove(p1, 'SUPER'); gLatches.superMove = isDown; break;
+            case 'KeyL': case 'ShiftLeft': if (isDown && !gLatches.dash) triggerDash(p1, p1.facing); gLatches.dash = isDown; break;
           }
         }
 
         document.addEventListener('keydown', (e) => handleFightKey(e, true));
         document.addEventListener('keyup', (e) => handleFightKey(e, false));
-
-        $('#btn-mode').addEventListener('click', function () {
-          options.vsAI = !options.vsAI;
-          this.textContent = options.vsAI ? '[MODO: VS IA]' : '[MODO: DUMMY]';
-          this.classList.toggle('active', options.vsAI);
-        });
-        $('#btn-fps-down').addEventListener('click', () => {
-          if (sheets.idle) sheets.idle.fps = Math.max(2, sheets.idle.fps - 2);
-          if (sheets.walk) sheets.walk.fps = Math.max(2, sheets.walk.fps - 2);
-        });
-        $('#btn-fps-up').addEventListener('click', () => {
-          if (sheets.idle) sheets.idle.fps = Math.min(30, sheets.idle.fps + 2);
-          if (sheets.walk) sheets.walk.fps = Math.min(30, sheets.walk.fps + 2);
-        });
-        $('#btn-scale-down').addEventListener('click', () => { options.charHeight = Math.max(56, options.charHeight - 6); });
-        $('#btn-scale-up').addEventListener('click', () => { options.charHeight = Math.min(150, options.charHeight + 6); });
-        $('#btn-blend').addEventListener('click', function () {
-          options.removeDarkBg = !options.removeDarkBg;
-          this.textContent = options.removeDarkBg ? '[FONDO: OCULTO]' : '[FONDO: VISIBLE]';
-          this.classList.toggle('active', options.removeDarkBg);
-        });
-        $('#btn-reset').addEventListener('click', () => {
-          state.selectedFighterIdx = 0;
-          if (state.fightPhase === 'select') setPhase('arena');
-          else resetMatch();
-        });
-        closeBtn.addEventListener('click', close);
         modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
 
-        return { open, close };
+        return { open, close, resumeLoop };
       })();
 
       // =====================================================================
       // SECCIONES DEL DOSSIER
       // =====================================================================
       const viewport = $('#main-viewport');
+      let mountedViewKey = '';
 
-      function renderRows(rows) {
-        return `<div class="spec-table">${rows.map((r) => `<div class="spec-row"><div class="spec-key">${r.key}</div><div class="spec-val">${r.val}</div></div>`).join('')}</div>`;
-      }
+      const renderRows = (rows) =>
+        `<div class="spec-table">${rows.map((r) => `<div class="spec-row"><div class="spec-key">${r.key}</div><div class="spec-val">${r.val}</div></div>`).join('')}</div>`;
 
       function render01() {
         const t = T().sec01;
+        mountedViewKey = `01-${state.lang}`;
         viewport.innerHTML = `
           <div class="split-50-50">
             <div class="studio-column border-right">
-              <div class="frame-16-10-unit">
-                <div class="frame-top-bar"><span class="hud-tag">KRM-01 // UNNAMED</span></div>
-                <div class="frame-media-16-10" id="cover-slot"></div>
-                <div class="frame-bottom-bar"><span>${t.figBottom}</span><span class="status-dot ${ASSET_PATHS.cover ? 'done' : 'pending'}"></span></div>
-              </div>
+              ${frameUnitHTML({ topHtml: '<span class="hud-tag">KRM-01 // UNNAMED</span>', slotId: 'cover-slot', bottomId: 'cover-bottom', dotId: 'cover-dot' })}
             </div>
-            <div class="project-sheet">
+            <div class="panel-col project-sheet">
               <div>
                 <div class="eyebrow">${t.eyebrow}</div>
                 <div class="statement-logo-wrap"><img class="statement-logo-img" src="${encodeURI(ASSET_PATHS.wordmark)}" alt="KROMO" /></div>
                 <h1 class="main-h1">${t.h1}</h1>
                 <p class="body-copy">${t.body}</p>
-                ${renderRows([
-                  { key: t.row1Key, val: t.row1Val },
-                  { key: t.row2Key, val: t.row2Val },
-                  { key: t.row3Key, val: t.row3Val }
-                ])}
+                ${renderRows([{ key: t.row1Key, val: t.row1Val }, { key: t.row2Key, val: t.row2Val }, { key: t.row3Key, val: t.row3Val }])}
               </div>
               <button type="button" class="cta-bar-btn" id="goto-roster-btn"><span>${t.cta}</span><span>→</span></button>
             </div>
           </div>`;
-        $('#goto-roster-btn').addEventListener('click', () => switchTab(1));
-        renderMedia('cover-slot', ASSET_PATHS.cover, 'KRM-01 Unnamed', drawFighterMark);
+        patchDOM({ '#cover-bottom': t.figBottom });
+        $('#goto-roster-btn').addEventListener('click', () => { SoundEngine.play('select'); switchTab(1); });
+        renderMedia('cover-slot', ASSET_PATHS.cover, 'KRM-01 Unnamed', drawFighterMark, '', (ok) => setDot('#cover-dot', ok));
+      }
+
+      function sync02() {
+        const t = T().sec02, list = getCharacters(), c = list[state.rosterIndex];
+        const src = state.rosterPose === 'splash' ? c.splashSrc : c.actionSrc;
+        const poseLabel = state.rosterPose === 'splash' ? t.poseSplashLabel : t.poseActionLabel;
+
+        patchDOM({
+          '#r02-hud-top': `${c.id} // ${c.name}`,
+          '#r02-fig-bottom': `${t.figPrefix} ${c.num} — ${c.name} // ${poseLabel}`,
+          '#r02-title': `${c.id} // ${c.name}`,
+          '#r02-arch': c.archetype,
+          '#r02-lore': c.lore,
+          '#r02-specs': renderRows([{ key: t.weaponKey, val: c.weapon }, { key: t.stylingKey, val: c.styling }])
+        });
+
+        $$('.roster-card').forEach((btn, idx) => { const on = idx === state.rosterIndex; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
+        $$('[data-pose]').forEach((btn) => { const on = btn.dataset.pose === state.rosterPose; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
+
+        renderMedia('roster-slot', src, c.name, drawFighterMark, '', (ok) => setDot('#r02-dot', ok));
       }
 
       function render02() {
-        const t = T().sec02;
-        const list = chars();
-        const c = list[state.rosterIndex];
-        const src = ASSET_PATHS.roster[`${c.key}_${state.rosterPose}`] || null;
-        const poseLabel = state.rosterPose === 'splash' ? t.poseSplashLabel : t.poseActionLabel;
+        const key = `02-${state.lang}`;
+        if (mountedViewKey === key && $('#roster-slot')) return sync02();
+        mountedViewKey = key;
+        const t = T().sec02, list = getCharacters();
 
         viewport.innerHTML = `
           <div class="split-50-50">
             <div class="studio-column border-right">
-              <div class="frame-16-10-unit">
-                <div class="frame-top-bar">
-                  <span class="hud-tag">${c.id} // ${c.name}</span>
+              ${frameUnitHTML({
+                topHtml: `<span class="hud-tag" id="r02-hud-top"></span>
                   <div style="display:flex;gap:5px;">
-                    <button type="button" class="mono-btn hud-btn ${state.rosterPose === 'splash' ? 'active' : ''}" data-pose="splash" aria-pressed="${state.rosterPose === 'splash'}">${t.poseSplashBtn}</button>
-                    <button type="button" class="mono-btn hud-btn ${state.rosterPose === 'action' ? 'active' : ''}" data-pose="action" aria-pressed="${state.rosterPose === 'action'}">${t.poseActionBtn}</button>
-                  </div>
-                </div>
-                <div class="frame-media-16-10 zoomable" id="roster-slot" role="button" tabindex="0" title="${t.zoomTitle}"></div>
-                <div class="frame-bottom-bar"><span>${t.figPrefix} ${c.num} — ${c.name} // ${poseLabel}</span><span class="status-dot ${src ? 'done' : 'pending'}"></span></div>
-              </div>
+                    <button type="button" class="mono-btn hud-btn" data-pose="splash">${t.poseSplashBtn}</button>
+                    <button type="button" class="mono-btn hud-btn" data-pose="action">${t.poseActionBtn}</button>
+                  </div>`,
+                slotId: 'roster-slot', zoomTitle: t.zoomTitle, bottomId: 'r02-fig-bottom', dotId: 'r02-dot'
+              })}
             </div>
-            <div class="roster-right">
+            <div class="panel-col">
               <div>
                 <div class="eyebrow">${t.eyebrow} <span class="desktop-only">${t.keysHint}</span></div>
                 <div class="roster-grid">
-                  ${list.map((item, idx) => `
-                    <button type="button" class="roster-card ${idx === state.rosterIndex ? 'active' : ''}" data-char="${idx}" aria-pressed="${idx === state.rosterIndex}">
-                      <span class="roster-card-code">${item.num} // ${item.name}</span>
-                      <span class="roster-card-arch">${item.shortArch}</span>
-                    </button>`).join('')}
+                  ${list.map((item, idx) => `<button type="button" class="roster-card" data-char="${idx}" aria-pressed="false"><span class="roster-card-code">${item.num} // ${item.name}</span><span class="roster-card-arch">${item.shortArch}</span></button>`).join('')}
                 </div>
               </div>
               <div>
-                <div class="fighter-header"><h2 class="fighter-title">${c.id} // ${c.name}</h2><span class="fighter-subtitle">${c.archetype}</span></div>
-                <p class="body-copy">${c.lore}</p>
-                ${renderRows([{ key: t.weaponKey, val: c.weapon }, { key: t.stylingKey, val: c.styling }])}
+                <div class="fighter-header"><h2 class="fighter-title" id="r02-title"></h2><span class="fighter-subtitle" id="r02-arch"></span></div>
+                <p class="body-copy" id="r02-lore"></p>
+                <div id="r02-specs"></div>
               </div>
             </div>
           </div>`;
 
-        $$('.roster-card').forEach((b) => b.addEventListener('click', () => { state.rosterIndex = +b.dataset.char; SoundEngine.play('select'); render02(); }));
-        $$('[data-pose]').forEach((b) => b.addEventListener('click', () => { state.rosterPose = b.dataset.pose; SoundEngine.play('select'); render02(); }));
         const slot = $('#roster-slot');
-        renderMedia('roster-slot', src, c.name, drawFighterMark);
-        bindActivate(slot, () => openLightbox(slot, `${c.id} // ${c.name} — ${poseLabel}`, slot));
+        bindActivate(slot, () => {
+          const c = getCharacters()[state.rosterIndex];
+          const poseLabel = state.rosterPose === 'splash' ? T().sec02.poseSplashLabel : T().sec02.poseActionLabel;
+          openLightbox(slot, `${c.id} // ${c.name} — ${poseLabel}`, slot);
+        });
+        sync02();
+      }
+
+      function sync03() {
+        const t = T().sec03, m = MATCHUPS_CATALOG[state.vsIndex];
+        patchDOM({
+          '#vs03-left': m.leftTag, '#vs03-right': m.rightTag,
+          '#vs03-bottom': `${t.figPrefix} ${m.id} — ${m.title}`,
+          '#vs03-title': m.title, '#vs03-id': m.id
+        });
+        $$('.vs-match-btn').forEach((btn, idx) => { const on = idx === state.vsIndex; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
+        renderMedia('vs-slot', m.src, m.title, drawVsArena, '<div class="vs-center-emblem">VS</div>', (ok) => {
+          setDot('#vs03-dot-top', ok); setDot('#vs03-dot-bot', ok);
+        });
       }
 
       function render03() {
+        const key = `03-${state.lang}`;
+        if (mountedViewKey === key && $('#vs-slot')) return sync03();
+        mountedViewKey = key;
         const t = T().sec03;
-        const m = MATCHUPS[state.vsIndex];
-        const src = ASSET_PATHS.vs[m.id] || null;
 
         viewport.innerHTML = `
           <div class="split-54-46">
             <div class="studio-column border-right">
-              <div class="frame-16-10-unit">
-                <div class="frame-top-bar"><span class="hud-tag">${m.leftTag}</span><span class="hud-tag">${m.rightTag}</span></div>
-                <div class="frame-media-16-10 zoomable" id="vs-slot" role="button" tabindex="0" title="${t.zoomTitle}"></div>
-                <div class="frame-bottom-bar"><span>${t.figPrefix} ${m.id} — ${m.title}</span><span class="status-dot ${src ? 'done' : 'pending'}"></span></div>
-              </div>
+              ${frameUnitHTML({
+                topHtml: '<span class="hud-tag" id="vs03-left"></span><span class="hud-tag" id="vs03-right"></span>',
+                slotId: 'vs-slot', zoomTitle: t.zoomTitle, bottomId: 'vs03-bottom', dotId: 'vs03-dot-top'
+              })}
             </div>
-            <div class="vs-right">
+            <div class="panel-col">
               <div>
                 <div class="eyebrow">${t.eyebrow} <span class="desktop-only">${t.keysHint}</span></div>
                 <div class="vs-selector-grid">
-                  ${MATCHUPS.map((item, idx) => `<button type="button" class="vs-match-btn ${idx === state.vsIndex ? 'active' : ''}" data-vs="${idx}" aria-pressed="${idx === state.vsIndex}">${item.id} // ${item.title}</button>`).join('')}
+                  ${MATCHUPS_CATALOG.map((item, idx) => `<button type="button" class="vs-match-btn" data-vs="${idx}" aria-pressed="false">${item.id} // ${item.title}</button>`).join('')}
                 </div>
               </div>
               <div>
-                <div class="fighter-header"><h2 class="fighter-title">${m.title}</h2><span class="fighter-subtitle">${m.id}</span></div>
-                <div class="vs-soon-footer"><span>${t.soon}</span><span class="status-dot ${src ? 'done' : 'pending'}"></span></div>
+                <div class="fighter-header"><h2 class="fighter-title" id="vs03-title"></h2><span class="fighter-subtitle" id="vs03-id"></span></div>
+                <div class="vs-soon-footer"><span>${t.soon}</span><span class="status-dot pending" id="vs03-dot-bot"></span></div>
               </div>
             </div>
           </div>`;
 
-        $$('.vs-match-btn').forEach((b) => b.addEventListener('click', () => { state.vsIndex = +b.dataset.vs; SoundEngine.play('select'); render03(); }));
         const slot = $('#vs-slot');
-        renderMedia('vs-slot', src, m.title, drawVsArena, src ? '' : '<div class="vs-center-emblem">VS</div>');
-        bindActivate(slot, () => openLightbox(slot, `${t.lightboxPrefix} ${m.id} — ${m.title}`, slot));
+        bindActivate(slot, () => {
+          const m = MATCHUPS_CATALOG[state.vsIndex];
+          openLightbox(slot, `${T().sec03.lightboxPrefix} ${m.id} — ${m.title}`, slot);
+        });
+        sync03();
+      }
+
+      function sync04() {
+        const t = T().sec04, cur = getRefs()[state.refIndex];
+        patchDOM({
+          '#ref04-hud': `REF-${cur.id} // ${cur.group}`,
+          '#ref04-eyebrow': `${cur.group} // ${cur.subtitle} <span class="desktop-only">${t.keysHint}</span>`,
+          '#ref04-title': `${cur.id} // ${cur.title}`,
+          '#ref04-desc': cur.desc, '#ref04-app': cur.app
+        });
+        $$('.ref-item').forEach((btn, idx) => { const on = idx === state.refIndex; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
+        renderMedia('ref-slot', ASSET_PATHS.references[cur.id], cur.title, null);
       }
 
       function render04() {
-        const t = T().sec04;
-        const list = refs();
-        const cur = list[state.refIndex];
-        const src = ASSET_PATHS.references[cur.id] || null;
+        const key = `04-${state.lang}`;
+        if (mountedViewKey === key && $('#ref-slot')) return sync04();
+        mountedViewKey = key;
+        const t = T().sec04, list = getRefs();
 
         const groupHtml = (label, start, end) => `
           <div>
             <div class="ref-group-label">${label}</div>
             <div class="ref-list">
               ${list.slice(start, end).map((r, offset) => {
-                const idx = start + offset;
-                const thumb = ASSET_PATHS.references[r.id];
+                const idx = start + offset, thumb = ASSET_PATHS.references[r.id];
                 return `
-                  <button type="button" class="ref-item ${idx === state.refIndex ? 'active' : ''}" data-ref="${idx}" aria-pressed="${idx === state.refIndex}">
+                  <button type="button" class="ref-item" data-ref="${idx}" aria-pressed="false">
                     ${thumb ? `<img class="ref-thumb-16-10" src="${encodeURI(thumb)}" alt="${r.title}" loading="lazy" />` : '<span class="ref-thumb-16-10"></span>'}
-                    <div class="ref-item-meta">
-                      <span class="ref-item-title">${r.id} // ${r.title}</span>
-                      <span class="ref-item-sub">${r.subtitle}</span>
-                    </div>
+                    <div class="ref-item-meta"><span class="ref-item-title">${r.id} // ${r.title}</span><span class="ref-item-sub">${r.subtitle}</span></div>
                   </button>`;
               }).join('')}
             </div>
@@ -2317,30 +2186,23 @@
         viewport.innerHTML = `
           <div class="split-42-58">
             <div class="ref-left border-right">${groupHtml(t.group1, 0, 4)}${groupHtml(t.group2, 4, 8)}</div>
-            <div class="ref-right">
+            <div class="panel-col ref-right">
               <div class="ref-frame-16-10">
-                <div class="frame-top-bar"><span class="hud-tag">REF-${cur.id} // ${cur.group}</span></div>
+                <div class="frame-top-bar"><span class="hud-tag" id="ref04-hud"></span></div>
                 <div class="frame-media-16-10" id="ref-slot"></div>
               </div>
               <div>
-                <div class="eyebrow" style="margin-bottom:6px;">${cur.group} // ${cur.subtitle} <span class="desktop-only">${t.keysHint}</span></div>
-                <h2 class="fighter-title" style="margin-bottom:8px;">${cur.id} // ${cur.title}</h2>
-                <p class="body-copy">${cur.desc}</p>
+                <div class="eyebrow" style="margin-bottom:6px;" id="ref04-eyebrow"></div>
+                <h2 class="fighter-title" style="margin-bottom:8px;" id="ref04-title"></h2>
+                <p class="body-copy" id="ref04-desc"></p>
               </div>
               <div class="ref-app-box">
                 <div class="ref-app-label">${t.appLabel}</div>
-                <p class="body-copy" style="font-size:13.5px;line-height:1.42;">${cur.app}</p>
+                <p class="body-copy" style="font-size:13.5px;line-height:1.42;" id="ref04-app"></p>
               </div>
             </div>
           </div>`;
-
-        $$('.ref-item').forEach((b) => b.addEventListener('click', () => {
-          state.refIndex = +b.dataset.ref;
-          SoundEngine.play('select');
-          render04();
-          if (isMobile()) window.scrollTo({ top: 0, behavior: 'smooth' });
-        }));
-        renderMedia('ref-slot', src, cur.title, null);
+        sync04();
       }
 
       function bindTripleClickSeal(btn) {
@@ -2350,37 +2212,44 @@
           const now = Date.now();
           taps = taps.filter((ts) => now - ts < 700);
           taps.push(now);
-          SoundEngine.play('select');
-          if (taps.length >= 3) {
-            taps = [];
-            FightSandbox.open();
-          }
+          if (taps.length >= 3) { taps = []; FightSandbox.open(); }
         });
       }
 
+      function syncGantt() {
+        const t = T().sec05, p = getGantt()[state.ganttIndex];
+        patchDOM({
+          '#gantt-detail-title': `${p.code} // ${p.period}`,
+          '#gantt-detail-body': p.detail,
+          '#gantt-detail-count': `${t.ganttPhasePrefix}${state.ganttIndex + 1} / 06`
+        });
+        $$('[data-gantt]').forEach((row, idx) => { const on = idx === state.ganttIndex; row.classList.toggle('active', on); row.setAttribute('aria-pressed', String(on)); });
+      }
+
       function render05() {
+        const key = `05-${state.lang}-${state.prodSubTab}`;
+        if (state.prodSubTab === 1 && mountedViewKey === key && $('#gantt-detail-title')) return syncGantt();
+        mountedViewKey = key;
         const t = T().sec05;
         let bodyHtml = '';
 
         if (state.prodSubTab === 0) {
           bodyHtml = `
             <div class="grid-2-equal">
-              <div class="prod-col border-right"><div><div class="eyebrow">${t.estEyebrow}</div><h2 class="fighter-title" style="margin-bottom:14px;">${t.estTitle}</h2>${renderRows(t.estRows)}</div></div>
-              <div class="prod-col"><div><div class="eyebrow">${t.tecEyebrow}</div><h2 class="fighter-title" style="margin-bottom:14px;">${t.tecTitle}</h2>${renderRows(t.tecRows)}</div></div>
+              <div class="panel-col border-right"><div><div class="eyebrow">${t.estEyebrow}</div><h2 class="fighter-title" style="margin-bottom:14px;">${t.estTitle}</h2>${renderRows(t.estRows)}</div></div>
+              <div class="panel-col"><div><div class="eyebrow">${t.tecEyebrow}</div><h2 class="fighter-title" style="margin-bottom:14px;">${t.tecTitle}</h2>${renderRows(t.tecRows)}</div></div>
             </div>`;
         } else if (state.prodSubTab === 1) {
-          const phases = ganttPhases();
-          const p = phases[state.ganttIndex];
-          const gridCols = '<div class="gantt-month-grid"></div>'.repeat(5) + '<div class="gantt-month-grid" style="border-right:none;"></div>';
+          const gridCols = '<div class="gantt-month-grid"></div>'.repeat(6);
           bodyHtml = `
-            <div class="gantt-wrapper">
+            <div class="panel-col gantt-wrapper">
               <div>
                 <div class="eyebrow">${t.ganttEyebrow}</div>
                 <div class="gantt-scroll-wrap">
                   <div class="gantt-table">
                     <div class="gantt-header"><div>${t.ganttPhaseCol}</div>${t.ganttMonths.map((m) => `<div>${m}</div>`).join('')}</div>
-                    ${phases.map((item, idx) => `
-                      <div class="gantt-row ${idx === state.ganttIndex ? 'active' : ''}" role="button" tabindex="0" data-gantt="${idx}" aria-pressed="${idx === state.ganttIndex}">
+                    ${getGantt().map((item, idx) => `
+                      <div class="gantt-row" role="button" tabindex="0" data-gantt="${idx}" aria-pressed="false">
                         <div class="gantt-phase-cell">${item.code}</div>
                         <div class="gantt-track-cell">${gridCols}<div class="gantt-bar" style="left:${item.left}%;width:${item.width}%;"></div></div>
                       </div>`).join('')}
@@ -2388,14 +2257,14 @@
                 </div>
               </div>
               <div class="gantt-summary-bar">
-                <div><div class="ref-app-label">${p.code} // ${p.period}</div><div class="body-copy" style="font-size:14px;">${p.detail}</div></div>
-                <span class="hud-tag" style="flex-shrink:0;">${t.ganttPhasePrefix}${state.ganttIndex + 1} / 06</span>
+                <div><div class="ref-app-label" id="gantt-detail-title"></div><div class="body-copy" style="font-size:14px;" id="gantt-detail-body"></div></div>
+                <span class="hud-tag" style="flex-shrink:0;" id="gantt-detail-count"></span>
               </div>
             </div>`;
         } else {
           bodyHtml = `
             <div class="grid-2-equal">
-              <div class="prod-col border-right">
+              <div class="panel-col border-right">
                 <div>
                   <div class="eyebrow">${t.budEyebrow}</div>
                   <h2 class="fighter-title" style="margin-bottom:10px;">${t.budTitle}</h2>
@@ -2406,13 +2275,11 @@
                 </div>
                 <p class="body-copy" style="font-size:13.5px;line-height:1.45;color:var(--ink-secondary);">${t.budNote}</p>
               </div>
-              <div class="prod-col">
+              <div class="panel-col">
                 <div>
                   <div class="eyebrow">${t.colEyebrow}</div>
                   <div class="credits-seal-wrap" style="margin-bottom:14px;">
-                    <button type="button" class="credits-seal-btn" id="credits-seal-trigger" title="${T().creditsSealTitle}">
-                      <span class="seal-rotator"></span>
-                    </button>
+                    <button type="button" class="credits-seal-btn" id="credits-seal-trigger"><span class="seal-rotator"></span></button>
                     <h2 class="fighter-title" style="font-size:23px;">${t.colTitle}</h2>
                   </div>
                   ${renderRows(t.colRows)}
@@ -2430,40 +2297,58 @@
             <div class="prod-workspace">${bodyHtml}</div>
           </div>`;
 
-        $$('[data-sub]').forEach((b) => b.addEventListener('click', () => { state.prodSubTab = +b.dataset.sub; SoundEngine.play('select'); render05(); }));
-        $$('[data-gantt]').forEach((r) => bindActivate(r, () => { state.ganttIndex = +r.dataset.gantt; SoundEngine.play('select'); render05(); }));
-        if (state.prodSubTab === 2) {
-          renderSeals();
-          bindTripleClickSeal($('#credits-seal-trigger'));
-        }
+        if (state.prodSubTab === 1) syncGantt();
+        if (state.prodSubTab === 2) { renderSeals(); bindTripleClickSeal($('#credits-seal-trigger')); }
       }
 
       const RENDERERS = [render01, render02, render03, render04, render05];
+
+      viewport.addEventListener('click', (e) => {
+        const charBtn = e.target.closest('[data-char]');
+        if (charBtn) { state.rosterIndex = +charBtn.dataset.char; SoundEngine.play('select'); return sync02(); }
+        const poseBtn = e.target.closest('[data-pose]');
+        if (poseBtn) { state.rosterPose = poseBtn.dataset.pose; SoundEngine.play('select'); return sync02(); }
+        const vsBtn = e.target.closest('[data-vs]');
+        if (vsBtn) { state.vsIndex = +vsBtn.dataset.vs; SoundEngine.play('select'); return sync03(); }
+        const refBtn = e.target.closest('[data-ref]');
+        if (refBtn) { state.refIndex = +refBtn.dataset.ref; SoundEngine.play('select'); sync04(); if (isMobile()) window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+        const subBtn = e.target.closest('[data-sub]');
+        if (subBtn) { state.prodSubTab = +subBtn.dataset.sub; SoundEngine.play('select'); return render05(); }
+        const ganttRow = e.target.closest('[data-gantt]');
+        if (ganttRow) { state.ganttIndex = +ganttRow.dataset.gantt; SoundEngine.play('select'); syncGantt(); }
+      });
+
+      viewport.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const ganttRow = e.target.closest('[data-gantt]');
+        if (ganttRow) { e.preventDefault(); state.ganttIndex = +ganttRow.dataset.gantt; SoundEngine.play('select'); syncGantt(); }
+      });
 
       function applyChrome() {
         const t = T();
         document.documentElement.lang = state.lang;
         document.title = t.docTitle;
         $('#brand-home-btn').title = t.brandHomeTitle;
-        $('#brand-sub-text').textContent = t.brandSub;
-        $('#main-nav-bar').setAttribute('aria-label', t.navAria);
-        t.nav.forEach((lbl, i) => { $(`#nav-btn-${i}`).textContent = lbl; });
-        $('#ig-personal-btn').href = IG_PERSONAL;
-        $('#ig-personal-btn').title = t.igPersonalTitle;
-        $('#ig-kromo-btn').href = IG_KROMO;
-        $('#ig-kromo-btn').title = t.igKromoTitle;
+        $('#ig-personal-btn').href = IG_PERSONAL; $('#ig-personal-btn').title = t.igPersonalTitle;
+        $('#ig-kromo-btn').href = IG_KROMO; $('#ig-kromo-btn').title = t.igKromoTitle;
         $('#lang-toggle-btn').title = t.langBtnTitle;
         $('#lang-toggle-btn').classList.toggle('active', state.lang === 'en');
         $('#lang-toggle-btn').setAttribute('aria-pressed', String(state.lang === 'en'));
-        $('#sfx-toggle-btn').textContent = state.sfxEnabled ? t.sfxOn : t.sfxOff;
         $('#sfx-toggle-btn').classList.toggle('active', state.sfxEnabled);
         $('#sfx-toggle-btn').setAttribute('aria-pressed', String(state.sfxEnabled));
-        if (!lightbox.classList.contains('open')) lightboxLabel.textContent = t.lightboxDefault;
-        $('#lightbox-close-btn').textContent = t.lightboxClose;
-        $('#footer-credits').textContent = t.footerCredits;
-        $('#footer-school').textContent = t.footerSchool;
-        $('#footer-keys-desktop').textContent = t.footerKeysDesktop;
-        $('#footer-keys-mobile').textContent = t.footerKeysMobile;
+
+        const chromeTexts = {
+          '#brand-sub-text': t.brandSub,
+          '#sfx-toggle-btn': state.sfxEnabled ? t.sfxOn : t.sfxOff,
+          '#lightbox-close-btn': t.lightboxClose,
+          '#footer-credits': t.footerCredits,
+          '#footer-school': t.footerSchool,
+          '#footer-keys-desktop': t.footerKeysDesktop,
+          '#footer-keys-mobile': t.footerKeysMobile
+        };
+        if (!lightbox.classList.contains('open')) chromeTexts['#lightbox-label'] = t.lightboxDefault;
+        t.nav.forEach((lbl, i) => { chromeTexts[`#nav-btn-${i}`] = lbl; });
+        patchDOM(chromeTexts);
         applyTheme();
         renderSeals();
       }
@@ -2472,8 +2357,7 @@
         $$('.nav-btn').forEach((b, i) => {
           const active = i === state.activeTab;
           b.classList.toggle('active', active);
-          if (active) b.setAttribute('aria-current', 'page');
-          else b.removeAttribute('aria-current');
+          if (active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
         });
         RENDERERS[state.activeTab]();
       }
@@ -2489,18 +2373,8 @@
 
       bindActivate($('#brand-home-btn'), () => switchTab(0));
       $$('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(+b.dataset.tab)));
-      $('#theme-toggle-btn').addEventListener('click', () => {
-        state.darkTheme = !state.darkTheme;
-        SoundEngine.play('select');
-        applyTheme();
-        renderTab();
-      });
-      $('#lang-toggle-btn').addEventListener('click', () => {
-        state.lang = state.lang === 'es' ? 'en' : 'es';
-        SoundEngine.play('select');
-        applyChrome();
-        renderTab();
-      });
+      $('#theme-toggle-btn').addEventListener('click', () => { state.darkTheme = !state.darkTheme; SoundEngine.play('select'); applyTheme(); mountedViewKey = ''; renderTab(); });
+      $('#lang-toggle-btn').addEventListener('click', () => { state.lang = state.lang === 'es' ? 'en' : 'es'; SoundEngine.play('select'); applyChrome(); renderTab(); });
       $('#sfx-toggle-btn').addEventListener('click', function () {
         state.sfxEnabled = !state.sfxEnabled;
         this.textContent = state.sfxEnabled ? T().sfxOn : T().sfxOff;
@@ -2509,30 +2383,25 @@
         if (state.sfxEnabled) SoundEngine.play('toggleOn');
       });
 
-      const stepIndex = (prop, len, delta, renderFn) => {
-        state[prop] = (state[prop] + delta + len) % len;
-        SoundEngine.play('select');
-        renderFn();
-      };
+      const stepIndex = (prop, len, delta, syncFn) => { state[prop] = (state[prop] + delta + len) % len; SoundEngine.play('select'); syncFn(); };
 
       document.addEventListener('keydown', (e) => {
         if (state.fightOpen || /INPUT|TEXTAREA/.test(e.target?.tagName || '')) return;
         if (e.key === 'Escape' && lightbox.classList.contains('open')) return closeLightbox(true);
         if (lightbox.classList.contains('open')) return;
-
         if (e.key >= '1' && e.key <= '5') return switchTab(+e.key - 1);
+
         const dir = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0);
         if (!dir) return;
-
         if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && (state.activeTab === 2 || state.activeTab === 3)) e.preventDefault();
-        if (state.activeTab === 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) stepIndex('rosterIndex', chars().length, dir, render02);
-        else if (state.activeTab === 2) stepIndex('vsIndex', MATCHUPS.length, dir, render03);
-        else if (state.activeTab === 3 && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) stepIndex('refIndex', refs().length, dir, render04);
+        if (state.activeTab === 1 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) stepIndex('rosterIndex', ROSTER_CATALOG.length, dir, sync02);
+        else if (state.activeTab === 2) stepIndex('vsIndex', MATCHUPS_CATALOG.length, dir, sync03);
+        else if (state.activeTab === 3 && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) stepIndex('refIndex', REF_META.length, dir, sync04);
       });
 
       document.addEventListener('mouseover', (e) => {
         if (state.fightOpen) return;
-        const t = e.target.closest('button:not(:disabled), a.ig-half, .brand-group, .gantt-row');
+        const t = e.target.closest('button:not(:disabled):not(.credits-seal-btn), a.ig-half, .brand-group, .gantt-row');
         if (t && !t.dataset.h) {
           t.dataset.h = '1';
           SoundEngine.play('hover');
@@ -2540,9 +2409,8 @@
         }
       });
 
-      document.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('a.ig-half')) SoundEngine.play('select');
-      });
+      document.addEventListener('pointerdown', (e) => { if (e.target.closest('a.ig-half')) SoundEngine.play('select'); });
+      document.addEventListener('visibilitychange', () => { document.body.classList.toggle('page-hidden', document.hidden); if (!document.hidden) FightSandbox.resumeLoop(); });
 
       applyChrome();
       renderTab();
